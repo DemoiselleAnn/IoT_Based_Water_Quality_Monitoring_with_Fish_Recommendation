@@ -242,10 +242,11 @@
     .fish-add-form input, .fish-add-form select { width: 100%; min-height: 43px; border: 1px solid #dce8ed; border-radius: 9px; background: white; padding: 0 12px; color: var(--ink); font: inherit; }
     .fish-add-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
     .fish-add-modal-actions button { min-height: 43px; }
+    .fish-add-error { grid-column: 1 / -1; margin: 0 !important; color: #b34a4a !important; font-size: 11px !important; }
     .fish-inventory-message { min-height: 18px; margin: 9px 2px; color: #168966; font-size: 12px; }
     .fish-inventory-list { margin-top: 18px; }
     .fish-inventory-items { display: grid; gap: 10px; margin-top: 14px; }
-    .fish-inventory-row { display: grid; grid-template-columns: minmax(130px,.7fr) minmax(0,1.3fr); align-items: center; gap: 16px; border: 1px solid #e2edf1; border-radius: 12px; background: white; padding: 16px 18px; box-shadow: var(--shadow); }
+    .fish-inventory-row { display: grid; grid-template-columns: minmax(130px,.65fr) minmax(0,1.35fr) auto; align-items: center; gap: 16px; border: 1px solid #e2edf1; border-radius: 12px; background: white; padding: 16px 18px; box-shadow: var(--shadow); }
     .fish-inventory-identity { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .fish-inventory-identity strong { font-size: 14px; }
     .fish-inventory-identity span { flex: none; border-radius: 99px; background: #edf8f8; padding: 7px 12px; color: var(--aqua-dark); font-size: 11px; font-weight: 800; }
@@ -254,11 +255,17 @@
     .fish-inventory-condition + .fish-inventory-condition { border-left: 1px solid var(--line); }
     .fish-inventory-condition small { display: block; color: #8ba0b1; font-size: 9px; }
     .fish-inventory-condition strong { display: block; margin-top: 5px; font-size: 11px; }
+    .fish-inventory-row-actions { display: flex; align-items: center; gap: 7px; }
+    .fish-row-action { min-height: 34px; border: 1px solid #d6e6eb; border-radius: 8px; background: white; padding: 0 10px; color: var(--aqua-dark); font: inherit; font-size: 10px; font-weight: 800; cursor: pointer; }
+    .fish-row-action:hover { background: #eff9fa; }
+    .fish-row-action.delete { border-color: #f0dada; color: #b34a4a; }
+    .fish-row-action.delete:hover { background: #fff4f4; }
     @media (max-width: 700px) {
       .fish-inventory-heading { align-items: flex-start; }
       .fish-total-card { min-width: 95px; }
       .fish-inventory-row { grid-template-columns: 1fr; gap: 14px; }
       .fish-inventory-condition:first-child { padding-left: 0; }
+      .fish-inventory-row-actions { justify-content: flex-end; }
       .fish-inventory-actions { gap: 8px; }
       .fish-inventory-actions .account-primary { min-height: 40px; padding: 0 12px; font-size: 11px; }
       .fish-add-form { grid-template-columns: 1fr; }

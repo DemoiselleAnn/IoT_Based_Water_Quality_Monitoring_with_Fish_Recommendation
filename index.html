@@ -208,7 +208,7 @@
     </div>
   </div>
   <div class="modal-backdrop" id="account-modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title"><h2 id="account-modal-title">Change Password</h2><form id="password-form" novalidate><div id="password-fields"></div><div class="account-actions"><button class="account-secondary" type="button" id="password-cancel">Cancel</button><button class="account-primary" type="submit">Change Password</button></div></form><div id="logout-confirm" hidden><p>Are you sure you want to log out of AquaSense?</p><div class="account-actions"><button class="account-secondary" id="logout-cancel" type="button">Cancel</button><button class="account-primary" id="logout-confirm-button" type="button">Logout</button></div></div></section></div>
-  <div class="modal-backdrop fish-add-backdrop" id="fish-add-backdrop" role="presentation"><section class="modal fish-add-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="fish-add-title" aria-describedby="fish-add-description"><header class="modal-head"><div><h2 id="fish-add-title">Add fish to inventory</h2><p id="fish-add-description">Enter the fish type, quantity, and preferred water conditions.</p></div><button class="modal-close" id="close-fish-add" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><form class="fish-add-form" id="fish-add-form"><div><label for="fish-type">FISH TYPE</label><input id="fish-type" name="name" maxlength="60" placeholder="e.g. Guppy" required></div><div><label for="fish-quantity">QUANTITY</label><input id="fish-quantity" name="count" type="number" min="1" max="10000" step="1" value="1" required></div><div><label for="fish-temp-min">PREFERRED TEMP. MIN °C</label><input id="fish-temp-min" name="preferredTemperatureMin" type="number" min="0" max="50" step="0.1" placeholder="22" required></div><div><label for="fish-temp-max">PREFERRED TEMP. MAX °C</label><input id="fish-temp-max" name="preferredTemperatureMax" type="number" min="0" max="50" step="0.1" placeholder="30" required></div><div><label for="fish-water-condition">PREFERRED WATER CONDITION</label><select id="fish-water-condition" name="preferredWaterCondition" required><option value="">Choose condition</option><option value="Clear">Clear</option><option value="Moderate">Moderate</option><option value="High">High turbidity</option></select></div><div class="fish-add-modal-actions"><button class="account-secondary" id="cancel-fish-add" type="button">Cancel</button><button class="account-primary" type="submit">Add fish</button></div></form></section></div>
+  <div class="modal-backdrop fish-add-backdrop" id="fish-add-backdrop" role="presentation"><section class="modal fish-add-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="fish-add-title" aria-describedby="fish-add-description"><header class="modal-head"><div><h2 id="fish-add-title">Add fish to inventory</h2><p id="fish-add-description">Enter the fish type, quantity, and preferred water conditions.</p></div><button class="modal-close" id="close-fish-add" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><form class="fish-add-form" id="fish-add-form"><div><label for="fish-type">FISH TYPE</label><input id="fish-type" name="name" maxlength="60" placeholder="e.g. Guppy" required></div><div><label for="fish-quantity">QUANTITY</label><input id="fish-quantity" name="count" type="number" min="0" max="10000" step="1" value="1" required></div><div><label for="fish-temp-min">PREFERRED TEMP. MIN °C</label><input id="fish-temp-min" name="preferredTemperatureMin" type="number" min="0" max="50" step="0.1" placeholder="22" required></div><div><label for="fish-temp-max">PREFERRED TEMP. MAX °C</label><input id="fish-temp-max" name="preferredTemperatureMax" type="number" min="0" max="50" step="0.1" placeholder="30" required></div><div><label for="fish-water-condition">PREFERRED WATER CONDITION</label><select id="fish-water-condition" name="preferredWaterCondition" required><option value="">Choose condition</option><option value="Clear">Clear</option><option value="Moderate">Moderate</option><option value="High">High turbidity</option></select></div><div class="fish-add-modal-actions"><button class="account-secondary" id="cancel-fish-add" type="button">Cancel</button><button class="account-primary" id="save-fish-button" type="submit">Add fish</button></div><p class="fish-add-error" id="fish-add-error" role="alert"></p></form></section></div>
   <script src="config.js"></script>
   <script src="account.js"></script>
   <div class="modal-backdrop" id="modal-backdrop" role="presentation">
@@ -272,7 +272,7 @@
           if (!inventory.fish.length) {
             const empty = document.createElement('div');
             empty.className = 'empty-state';
-            empty.textContent = 'No fish have been added yet. Add a fish type and quantity above to start your inventory.';
+            empty.textContent = 'No fish types are available in inventory.';
             list.append(empty);
             return;
           }
@@ -301,7 +301,22 @@
               detail.append(detailLabel, detailValue);
               conditions.append(detail);
             });
-            row.append(identity, conditions);
+            const actions = document.createElement('div');
+            actions.className = 'fish-inventory-row-actions';
+            const editButton = document.createElement('button');
+            editButton.className = 'fish-row-action';
+            editButton.type = 'button';
+            editButton.textContent = 'Edit';
+            editButton.setAttribute('aria-label', `Edit ${fish.name}`);
+            editButton.addEventListener('click', () => openFishEdit(fish));
+            const deleteButton = document.createElement('button');
+            deleteButton.className = 'fish-row-action delete';
+            deleteButton.type = 'button';
+            deleteButton.textContent = 'Delete';
+            deleteButton.setAttribute('aria-label', `Delete ${fish.name}`);
+            deleteButton.addEventListener('click', () => deleteFish(fish));
+            actions.append(editButton, deleteButton);
+            row.append(identity, conditions, actions);
             list.append(row);
           });
         } catch (error) {
@@ -1082,8 +1097,40 @@
       };
       byId('notification-button').addEventListener('click', showAlerts);
       const fishAddBackdrop = byId('fish-add-backdrop');
-      const openFishAdd = () => { fishAddBackdrop.classList.add('open'); byId('fish-type').focus(); };
+      const fishAddForm = byId('fish-add-form');
+      const showFishForm = (fish = null) => {
+        fishAddForm.reset();
+        fishAddForm.dataset.editingName = fish ? fish.name : '';
+        byId('fish-add-error').textContent = '';
+        byId('fish-add-title').textContent = fish ? `Edit ${fish.name}` : 'Add fish to inventory';
+        byId('fish-add-description').textContent = fish ? 'Update the fish type, quantity, and preferred water conditions.' : 'Enter the fish type, quantity, and preferred water conditions.';
+        byId('save-fish-button').textContent = fish ? 'Save changes' : 'Add fish';
+        byId('fish-type').value = fish ? fish.name : '';
+        byId('fish-quantity').min = fish ? '0' : '1';
+        byId('fish-quantity').value = fish ? fish.count : '1';
+        byId('fish-temp-min').value = fish?.preferredTemperature?.min ?? '';
+        byId('fish-temp-max').value = fish?.preferredTemperature?.max ?? '';
+        byId('fish-water-condition').value = fish?.preferredWaterCondition || '';
+        fishAddBackdrop.classList.add('open');
+        byId('fish-type').focus();
+      };
+      const openFishAdd = () => showFishForm();
+      const openFishEdit = (fish) => showFishForm(fish);
       const closeFishAdd = () => { fishAddBackdrop.classList.remove('open'); byId('open-fish-add').focus(); };
+      const deleteFish = async (fish) => {
+        const isRecommended = ['Guppy', 'Molly', 'Betta', 'Platy', 'Neon Tetra', 'Swordtail'].some((name) => name.toLowerCase() === fish.name.toLowerCase());
+        const detail = isRecommended ? 'Its recommended species entry will stay with a count of zero.' : 'This fish type will be removed from inventory.';
+        if (!window.confirm(`Delete ${fish.name}? ${detail}`)) return;
+        try {
+          const response = await fetch(`/api/fish-inventory/${encodeURIComponent(fish.name)}`, { method: 'DELETE' });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Could not delete fish.');
+          byId('fish-inventory-message').textContent = isRecommended ? `${fish.name} stock cleared; recommendation remains in inventory.` : `${fish.name} removed from inventory.`;
+          await loadFishInventory();
+        } catch (error) {
+          byId('fish-inventory-message').textContent = error.message;
+        }
+      };
       byId('open-fish-add').addEventListener('click', openFishAdd);
       byId('close-fish-add').addEventListener('click', closeFishAdd);
       byId('cancel-fish-add').addEventListener('click', closeFishAdd);
@@ -1094,17 +1141,20 @@
         const message = byId('fish-inventory-message');
         message.textContent = '';
         const formData = new FormData(form);
+        const editingName = form.dataset.editingName;
         try {
-          const response = await fetch('/api/fish-inventory', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: formData.get('name'), count: Number(formData.get('count')), preferredTemperatureMin: Number(formData.get('preferredTemperatureMin')), preferredTemperatureMax: Number(formData.get('preferredTemperatureMax')), preferredWaterCondition: formData.get('preferredWaterCondition') }) });
+          const endpoint = editingName ? `/api/fish-inventory/${encodeURIComponent(editingName)}` : '/api/fish-inventory';
+          const response = await fetch(endpoint, { method: editingName ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: formData.get('name'), count: Number(formData.get('count')), preferredTemperatureMin: Number(formData.get('preferredTemperatureMin')), preferredTemperatureMax: Number(formData.get('preferredTemperatureMax')), preferredWaterCondition: formData.get('preferredWaterCondition') }) });
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || 'Could not add fish.');
           message.textContent = 'Fish inventory updated.';
           form.reset();
           byId('fish-quantity').value = '1';
+          delete form.dataset.editingName;
           closeFishAdd();
           await loadFishInventory();
         } catch (error) {
-          message.textContent = error.message;
+          byId('fish-add-error').textContent = error.message;
         }
       });
       document.querySelector('[href="#alerts"]').addEventListener('click', (event) => { event.preventDefault(); showAlerts(); });

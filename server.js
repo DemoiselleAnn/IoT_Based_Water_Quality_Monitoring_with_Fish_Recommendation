@@ -41,7 +41,7 @@ let settings = loadSettings();
 const loadFishInventory = () => {
   try {
     const saved = JSON.parse(fs.readFileSync(fishInventoryPath, 'utf8'));
-    return Array.isArray(saved) ? saved.filter((fish) => fish && typeof fish.name === 'string' && Number.isInteger(fish.count) && fish.count > 0) : [];
+    return Array.isArray(saved) ? saved.filter((fish) => fish && typeof fish.name === 'string' && Number.isInteger(fish.count) && fish.count >= 0) : [];
   } catch {
     return [];
   }
@@ -78,6 +78,43 @@ const addFishInventory = (payload) => {
   if (existing) Object.assign(existing, { count: existing.count + count, preferredTemperature: { min: minTemperature, max: maxTemperature }, preferredWaterCondition: waterCondition });
   else fishInventory.push({ name, count, preferredTemperature: { min: minTemperature, max: maxTemperature }, preferredWaterCondition: waterCondition });
   fishInventory.sort((a, b) => a.name.localeCompare(b.name));
+  fs.writeFileSync(fishInventoryPath, `${JSON.stringify(fishInventory, null, 2)}\n`, 'utf8');
+  return fishInventory;
+};
+
+const editFishInventory = (name, payload) => {
+  const normalizedName = String(name || '').trim().replace(/\s+/g, ' ');
+  const nextName = String(payload.name || '').trim().replace(/\s+/g, ' ');
+  const count = Number(payload.count);
+  const minTemperature = Number(payload.preferredTemperatureMin);
+  const maxTemperature = Number(payload.preferredTemperatureMax);
+  const waterCondition = String(payload.preferredWaterCondition || '').trim();
+  if (!Number.isInteger(count) || count < 0 || count > 10000) throw Object.assign(new Error('Fish quantity must be a whole number from 0 to 10,000.'), { status: 400 });
+  if (!Number.isFinite(minTemperature) || !Number.isFinite(maxTemperature) || minTemperature < 0 || maxTemperature > 50 || minTemperature >= maxTemperature) {
+    throw Object.assign(new Error('Enter a valid preferred temperature range from 0°C to 50°C.'), { status: 400 });
+  }
+  if (!['Clear', 'Moderate', 'High'].includes(waterCondition)) throw Object.assign(new Error('Choose a preferred water condition.'), { status: 400 });
+  if (!nextName || nextName.length > 60) throw Object.assign(new Error('Enter a fish type with 1 to 60 characters.'), { status: 400 });
+  const stored = fishInventory.find((fish) => fish.name.toLowerCase() === normalizedName.toLowerCase());
+  const recommended = fishSpecies.find((fish) => fish.name.toLowerCase() === normalizedName.toLowerCase());
+  if (!stored && !recommended) throw Object.assign(new Error('Fish type not found.'), { status: 404 });
+  const nameTaken = fishInventory.some((fish) => fish.name.toLowerCase() !== normalizedName.toLowerCase() && fish.name.toLowerCase() === nextName.toLowerCase())
+    || fishSpecies.some((fish) => fish.name.toLowerCase() !== normalizedName.toLowerCase() && fish.name.toLowerCase() === nextName.toLowerCase());
+  if (nameTaken) throw Object.assign(new Error('That fish type already exists in the inventory.'), { status: 409 });
+  const updated = { name: nextName, count, preferredTemperature: { min: minTemperature, max: maxTemperature }, preferredWaterCondition: waterCondition };
+  if (stored) Object.assign(stored, updated);
+  else fishInventory.push(updated);
+  fishInventory.sort((a, b) => a.name.localeCompare(b.name));
+  fs.writeFileSync(fishInventoryPath, `${JSON.stringify(fishInventory, null, 2)}\n`, 'utf8');
+  return fishInventory;
+};
+
+const deleteFishInventory = (name) => {
+  const normalizedName = String(name || '').trim().replace(/\s+/g, ' ');
+  const index = fishInventory.findIndex((fish) => fish.name.toLowerCase() === normalizedName.toLowerCase());
+  const recommended = fishSpecies.some((fish) => fish.name.toLowerCase() === normalizedName.toLowerCase());
+  if (index < 0 && !recommended) throw Object.assign(new Error('Fish type not found.'), { status: 404 });
+  if (index >= 0) fishInventory.splice(index, 1);
   fs.writeFileSync(fishInventoryPath, `${JSON.stringify(fishInventory, null, 2)}\n`, 'utf8');
   return fishInventory;
 };
@@ -228,6 +265,23 @@ const server = http.createServer(async (req, res) => {
       const fish = getFishInventory();
       send(res, 201, JSON.stringify({ ok: true, fish, total: fish.reduce((sum, item) => sum + item.count, 0) }));
       return;
+    }
+
+    if (url.pathname.startsWith('/api/fish-inventory/')) {
+      const fishName = decodeURIComponent(url.pathname.slice('/api/fish-inventory/'.length));
+      if (req.method === 'PUT') {
+        const payload = JSON.parse(await readBody(req) || '{}');
+        editFishInventory(fishName, payload);
+        const fish = getFishInventory();
+        send(res, 200, JSON.stringify({ ok: true, fish, total: fish.reduce((sum, item) => sum + item.count, 0) }));
+        return;
+      }
+      if (req.method === 'DELETE') {
+        deleteFishInventory(fishName);
+        const fish = getFishInventory();
+        send(res, 200, JSON.stringify({ ok: true, fish, total: fish.reduce((sum, item) => sum + item.count, 0) }));
+        return;
+      }
     }
 
     if (req.method === 'PUT' && url.pathname === '/api/settings') {
