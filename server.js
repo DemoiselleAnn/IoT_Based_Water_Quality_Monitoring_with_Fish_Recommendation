@@ -8,6 +8,7 @@ const root = __dirname;
 const maxHistory = 1000;
 const readings = [];
 const settingsPath = path.join(root, 'aquasense-settings.json');
+const fishInventoryPath = path.join(root, 'fish-inventory.json');
 
 const defaultConfig = {
   temperatureRangeC: { min: 20, max: 30, ideal: 25, criticalMin: 20, criticalMax: 35 },
@@ -27,6 +28,29 @@ const loadSettings = () => {
 };
 
 let settings = loadSettings();
+
+const loadFishInventory = () => {
+  try {
+    const saved = JSON.parse(fs.readFileSync(fishInventoryPath, 'utf8'));
+    return Array.isArray(saved) ? saved.filter((fish) => fish && typeof fish.name === 'string' && Number.isInteger(fish.count) && fish.count > 0) : [];
+  } catch {
+    return [];
+  }
+};
+let fishInventory = loadFishInventory();
+
+const addFishInventory = (payload) => {
+  const name = String(payload.name || '').trim().replace(/\s+/g, ' ');
+  const count = Number(payload.count);
+  if (!name || name.length > 60) throw Object.assign(new Error('Enter a fish type with 1 to 60 characters.'), { status: 400 });
+  if (!Number.isInteger(count) || count < 1 || count > 10000) throw Object.assign(new Error('Fish quantity must be a whole number from 1 to 10,000.'), { status: 400 });
+  const existing = fishInventory.find((fish) => fish.name.toLowerCase() === name.toLowerCase());
+  if (existing) existing.count += count;
+  else fishInventory.push({ name, count });
+  fishInventory.sort((a, b) => a.name.localeCompare(b.name));
+  fs.writeFileSync(fishInventoryPath, `${JSON.stringify(fishInventory, null, 2)}\n`, 'utf8');
+  return fishInventory;
+};
 
 const validateSettings = (payload) => {
   const temperature = payload.temperatureRangeC || {};
@@ -166,6 +190,18 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && url.pathname === '/api/settings') {
       send(res, 200, JSON.stringify(settings));
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/fish-inventory') {
+      send(res, 200, JSON.stringify({ fish: fishInventory, total: fishInventory.reduce((sum, fish) => sum + fish.count, 0) }));
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/fish-inventory') {
+      const payload = JSON.parse(await readBody(req) || '{}');
+      const fish = addFishInventory(payload);
+      send(res, 201, JSON.stringify({ ok: true, fish, total: fish.reduce((sum, item) => sum + item.count, 0) }));
       return;
     }
 

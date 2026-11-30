@@ -11,3 +11,4 @@ node_modules/
 .codex/
 .aws/
 aquasense-settings.json
+fish-inventory.json
