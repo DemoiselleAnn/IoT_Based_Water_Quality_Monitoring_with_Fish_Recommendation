@@ -148,6 +148,9 @@
           <form class="fish-add-form" id="fish-add-form">
             <div><label for="fish-type">FISH TYPE</label><input id="fish-type" name="name" maxlength="60" placeholder="e.g. Guppy" required></div>
             <div><label for="fish-quantity">QUANTITY</label><input id="fish-quantity" name="count" type="number" min="1" max="10000" step="1" value="1" required></div>
+            <div><label for="fish-temp-min">PREFERRED TEMP. MIN °C</label><input id="fish-temp-min" name="preferredTemperatureMin" type="number" min="0" max="50" step="0.1" placeholder="22" required></div>
+            <div><label for="fish-temp-max">PREFERRED TEMP. MAX °C</label><input id="fish-temp-max" name="preferredTemperatureMax" type="number" min="0" max="50" step="0.1" placeholder="30" required></div>
+            <div><label for="fish-water-condition">PREFERRED WATER CONDITION</label><select id="fish-water-condition" name="preferredWaterCondition" required><option value="">Choose condition</option><option value="Clear">Clear</option><option value="Moderate">Moderate</option><option value="High">High turbidity</option></select></div>
             <button class="account-primary" type="submit">Add fish</button>
           </form>
           <p class="fish-inventory-message" id="fish-inventory-message" role="status"></p>
@@ -283,11 +286,29 @@
           inventory.fish.forEach((fish) => {
             const row = document.createElement('article');
             row.className = 'fish-inventory-row';
+            const identity = document.createElement('div');
+            identity.className = 'fish-inventory-identity';
             const name = document.createElement('strong');
             name.textContent = fish.name;
             const count = document.createElement('span');
             count.textContent = `${fish.count} ${fish.count === 1 ? 'fish' : 'fish'}`;
-            row.append(name, count);
+            identity.append(name, count);
+            const conditions = document.createElement('div');
+            conditions.className = 'fish-inventory-conditions';
+            const temperature = fish.preferredTemperature;
+            const temperatureText = temperature && Number.isFinite(temperature.min) && Number.isFinite(temperature.max)
+              ? `${temperature.min}–${temperature.max}°C` : 'Not provided';
+            [ ['Temperature', temperatureText], ['Water Condition', fish.preferredWaterCondition || 'Not provided'] ].forEach(([label, value]) => {
+              const detail = document.createElement('div');
+              detail.className = 'fish-inventory-condition';
+              const detailLabel = document.createElement('small');
+              detailLabel.textContent = label;
+              const detailValue = document.createElement('strong');
+              detailValue.textContent = value;
+              detail.append(detailLabel, detailValue);
+              conditions.append(detail);
+            });
+            row.append(identity, conditions);
             list.append(row);
           });
         } catch (error) {
@@ -1074,7 +1095,7 @@
         message.textContent = '';
         const formData = new FormData(form);
         try {
-          const response = await fetch('/api/fish-inventory', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: formData.get('name'), count: Number(formData.get('count')) }) });
+          const response = await fetch('/api/fish-inventory', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: formData.get('name'), count: Number(formData.get('count')), preferredTemperatureMin: Number(formData.get('preferredTemperatureMin')), preferredTemperatureMax: Number(formData.get('preferredTemperatureMax')), preferredWaterCondition: formData.get('preferredWaterCondition') }) });
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || 'Could not add fish.');
           message.textContent = 'Fish inventory updated.';

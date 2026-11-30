@@ -233,21 +233,29 @@
     .fish-total-card { min-width: 120px; border: 1px solid #d9edf0; border-radius: 15px; background: linear-gradient(135deg,#fff,#effafb); padding: 13px 18px; text-align: center; box-shadow: var(--shadow); }
     .fish-total-card span { display: block; color: #71879b; font-size: 10px; }
     .fish-total-card strong { display: block; margin-top: 3px; color: var(--aqua-dark); font-size: 25px; }
-    .fish-add-form { display: grid; grid-template-columns: minmax(180px,1fr) minmax(120px,.45fr) auto; align-items: end; gap: 14px; border: 1px solid #e2edf1; border-radius: 16px; background: white; padding: 19px; box-shadow: var(--shadow); }
+    .fish-add-form { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: end; gap: 14px; border: 1px solid #e2edf1; border-radius: 16px; background: white; padding: 19px; box-shadow: var(--shadow); }
     .fish-add-form label { display: block; margin-bottom: 7px; color: #8095a5; font-size: 9px; font-weight: 800; letter-spacing: .8px; }
     .fish-add-form input { width: 100%; min-height: 43px; border: 1px solid #dce8ed; border-radius: 9px; padding: 0 12px; color: var(--ink); font: inherit; }
     .fish-add-form .account-primary { min-height: 43px; white-space: nowrap; }
     .fish-inventory-message { min-height: 18px; margin: 9px 2px; color: #168966; font-size: 12px; }
     .fish-inventory-list { margin-top: 18px; }
     .fish-inventory-items { display: grid; gap: 10px; margin-top: 14px; }
-    .fish-inventory-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; border: 1px solid #e2edf1; border-radius: 12px; background: white; padding: 15px 18px; box-shadow: var(--shadow); }
-    .fish-inventory-row strong { font-size: 14px; }
-    .fish-inventory-row span { border-radius: 99px; background: #edf8f8; padding: 7px 12px; color: var(--aqua-dark); font-size: 11px; font-weight: 800; }
+    .fish-inventory-row { display: grid; grid-template-columns: minmax(130px,.7fr) minmax(0,1.3fr); align-items: center; gap: 16px; border: 1px solid #e2edf1; border-radius: 12px; background: white; padding: 16px 18px; box-shadow: var(--shadow); }
+    .fish-inventory-identity { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .fish-inventory-identity strong { font-size: 14px; }
+    .fish-inventory-identity span { flex: none; border-radius: 99px; background: #edf8f8; padding: 7px 12px; color: var(--aqua-dark); font-size: 11px; font-weight: 800; }
+    .fish-inventory-conditions { display: grid; grid-template-columns: 1fr 1fr; }
+    .fish-inventory-condition { padding: 2px 16px; }
+    .fish-inventory-condition + .fish-inventory-condition { border-left: 1px solid var(--line); }
+    .fish-inventory-condition small { display: block; color: #8ba0b1; font-size: 9px; }
+    .fish-inventory-condition strong { display: block; margin-top: 5px; font-size: 11px; }
     @media (max-width: 700px) {
       .fish-add-form { grid-template-columns: 1fr 1fr; }
       .fish-add-form .account-primary { grid-column: 1 / -1; }
       .fish-inventory-heading { align-items: flex-start; }
       .fish-total-card { min-width: 95px; }
+      .fish-inventory-row { grid-template-columns: 1fr; gap: 14px; }
+      .fish-inventory-condition:first-child { padding-left: 0; }
     }
     .recommendation-list, .alert-list { display: grid; gap: 13px; margin-top: 22px; }
     .recommendation-row, .alert-row, .empty-state { display: grid; min-height: 118px; grid-template-columns: 126px minmax(0, 1fr) auto; align-items: center; gap: 18px; overflow: hidden; border: 1px solid #e2edf1; border-radius: 16px; background: white; box-shadow: var(--shadow); }

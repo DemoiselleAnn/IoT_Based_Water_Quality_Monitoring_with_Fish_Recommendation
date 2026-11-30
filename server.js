@@ -42,11 +42,18 @@ let fishInventory = loadFishInventory();
 const addFishInventory = (payload) => {
   const name = String(payload.name || '').trim().replace(/\s+/g, ' ');
   const count = Number(payload.count);
+  const minTemperature = Number(payload.preferredTemperatureMin);
+  const maxTemperature = Number(payload.preferredTemperatureMax);
+  const waterCondition = String(payload.preferredWaterCondition || '').trim();
   if (!name || name.length > 60) throw Object.assign(new Error('Enter a fish type with 1 to 60 characters.'), { status: 400 });
   if (!Number.isInteger(count) || count < 1 || count > 10000) throw Object.assign(new Error('Fish quantity must be a whole number from 1 to 10,000.'), { status: 400 });
+  if (!Number.isFinite(minTemperature) || !Number.isFinite(maxTemperature) || minTemperature < 0 || maxTemperature > 50 || minTemperature >= maxTemperature) {
+    throw Object.assign(new Error('Enter a valid preferred temperature range from 0°C to 50°C.'), { status: 400 });
+  }
+  if (!['Clear', 'Moderate', 'High'].includes(waterCondition)) throw Object.assign(new Error('Choose a preferred water condition.'), { status: 400 });
   const existing = fishInventory.find((fish) => fish.name.toLowerCase() === name.toLowerCase());
-  if (existing) existing.count += count;
-  else fishInventory.push({ name, count });
+  if (existing) Object.assign(existing, { count: existing.count + count, preferredTemperature: { min: minTemperature, max: maxTemperature }, preferredWaterCondition: waterCondition });
+  else fishInventory.push({ name, count, preferredTemperature: { min: minTemperature, max: maxTemperature }, preferredWaterCondition: waterCondition });
   fishInventory.sort((a, b) => a.name.localeCompare(b.name));
   fs.writeFileSync(fishInventoryPath, `${JSON.stringify(fishInventory, null, 2)}\n`, 'utf8');
   return fishInventory;
