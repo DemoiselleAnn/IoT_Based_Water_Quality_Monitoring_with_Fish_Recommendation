@@ -242,7 +242,14 @@ const server = http.createServer(async (req, res) => {
         apiBaseUrl: '',
         ...settings,
         turbidityUnit: 'NTU',
-        fishSpecies
+        fishSpecies: fishSpecies.map((species) => {
+          const stored = fishInventory.find((fish) => fish.name.toLowerCase() === species.name.toLowerCase());
+          return stored ? {
+            ...species,
+            preferredTemperature: stored.preferredTemperature || species.preferredTemperature,
+            preferredTurbidity: { conditions: [stored.preferredWaterCondition || species.preferredTurbidity.conditions[0]] }
+          } : species;
+        })
       };
       send(res, 200, `window.AQUASENSE_DEMO_MODE = false;\nwindow.AQUASENSE_CONFIG = ${JSON.stringify(config, null, 2)};\n`, 'text/javascript; charset=utf-8');
       return;

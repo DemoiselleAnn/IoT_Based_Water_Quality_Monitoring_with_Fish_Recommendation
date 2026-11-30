@@ -481,8 +481,22 @@
         Swordtail: 'assets/fish/swordtail.jpg'
       };
       const speciesRequirements = () => Array.isArray(config.fishSpecies) ? config.fishSpecies.slice(0, 6) : [];
+      const syncInventorySpecies = (inventoryFish) => {
+        if (!Array.isArray(config.fishSpecies)) return;
+        config.fishSpecies = config.fishSpecies.map((species) => {
+          const inventoryEntry = inventoryFish.find((fish) => fish.name.toLowerCase() === species.name.toLowerCase());
+          return inventoryEntry ? {
+            ...species,
+            preferredTemperature: inventoryEntry.preferredTemperature || species.preferredTemperature,
+            preferredTurbidity: { conditions: [inventoryEntry.preferredWaterCondition || 'Clear'] }
+          } : species;
+        });
+        state.recommendationRenderKey = null;
+        update();
+      };
       const temperatureRequirement = (species) => species.preferredTemperature || species.temperatureRangeC;
       const turbidityRequirement = (species) => species.preferredTurbidity || species.turbidityRequirement;
+      const turbidityConditionName = (condition) => ({ Clear: 'Normal', Moderate: 'Moderate Turbidity', High: 'High Turbidity' }[condition] || condition);
       const hasUsableRequirements = (species) => {
         const temperature = temperatureRequirement(species);
         const turbidity = turbidityRequirement(species);
@@ -495,7 +509,7 @@
         const turbidity = turbidityRequirement(species);
         const temperatureMatch = reading.temperatureC >= temperature.min && reading.temperatureC <= temperature.max;
         const turbidityMatch = Array.isArray(turbidity.conditions)
-          ? turbidity.conditions.some((condition) => (condition === 'Clear' ? 'Normal' : condition) === classifyTurbidity(reading.turbidityNTU).condition)
+          ? turbidity.conditions.some((condition) => turbidityConditionName(condition) === classifyTurbidity(reading.turbidityNTU).condition)
           : reading.turbidityNTU <= turbidity.maxNTU;
         return { temperatureMatch, turbidityMatch, suitable: temperatureMatch && turbidityMatch };
       };
@@ -505,7 +519,7 @@
         const unit = config.turbidityUnit || 'sensor units';
         return {
           temperature: `${temperature.min}–${temperature.max}°C`,
-          turbidity: Array.isArray(turbidity.conditions) ? turbidity.conditions.map((condition) => condition === 'Clear' ? 'Normal' : condition).join(' / ') : `≤ ${turbidity.maxNTU} ${unit}`
+          turbidity: Array.isArray(turbidity.conditions) ? turbidity.conditions.map(turbidityConditionName).join(' / ') : `≤ ${turbidity.maxNTU} ${unit}`
         };
       };
       const appendCompatibilityCard = (species) => {
@@ -1125,6 +1139,7 @@
           const response = await fetch(`/api/fish-inventory/${encodeURIComponent(fish.name)}`, { method: 'DELETE' });
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || 'Could not delete fish.');
+          syncInventorySpecies(result.fish);
           byId('fish-inventory-message').textContent = isRecommended ? `${fish.name} stock cleared; recommendation remains in inventory.` : `${fish.name} removed from inventory.`;
           await loadFishInventory();
         } catch (error) {
@@ -1147,6 +1162,7 @@
           const response = await fetch(endpoint, { method: editingName ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: formData.get('name'), count: Number(formData.get('count')), preferredTemperatureMin: Number(formData.get('preferredTemperatureMin')), preferredTemperatureMax: Number(formData.get('preferredTemperatureMax')), preferredWaterCondition: formData.get('preferredWaterCondition') }) });
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || 'Could not add fish.');
+          syncInventorySpecies(result.fish);
           message.textContent = 'Fish inventory updated.';
           form.reset();
           byId('fish-quantity').value = '1';
