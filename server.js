@@ -15,6 +15,15 @@ const defaultConfig = {
   turbidityRangeNTU: { clearMax: 25, moderateMax: 65 }
 };
 
+const fishSpecies = [
+  { name: 'Guppy', preferredTemperature: { min: 22, max: 30 }, preferredTurbidity: { conditions: ['Clear'] }, description: 'A small, colorful freshwater aquarium fish.' },
+  { name: 'Molly', preferredTemperature: { min: 24, max: 28 }, preferredTurbidity: { conditions: ['Clear'] }, description: 'A peaceful livebearing freshwater aquarium fish.' },
+  { name: 'Betta', preferredTemperature: { min: 24, max: 28 }, preferredTurbidity: { conditions: ['Clear'] }, description: 'A freshwater fish known for its flowing fins.' },
+  { name: 'Platy', preferredTemperature: { min: 21, max: 28 }, preferredTurbidity: { conditions: ['Clear'] }, description: 'A small, active livebearing freshwater fish.' },
+  { name: 'Neon Tetra', preferredTemperature: { min: 21, max: 28 }, preferredTurbidity: { conditions: ['Clear'] }, description: 'A small schooling freshwater aquarium fish.' },
+  { name: 'Swordtail', preferredTemperature: { min: 22, max: 30 }, preferredTurbidity: { conditions: ['Clear'] }, description: 'An active livebearing freshwater aquarium fish.' }
+];
+
 const loadSettings = () => {
   try {
     const saved = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
@@ -38,6 +47,20 @@ const loadFishInventory = () => {
   }
 };
 let fishInventory = loadFishInventory();
+
+const getFishInventory = () => {
+  const recommendedFish = fishSpecies.map((species) => {
+    const stored = fishInventory.find((fish) => fish.name.toLowerCase() === species.name.toLowerCase());
+    return {
+      name: species.name,
+      count: stored ? stored.count : 0,
+      preferredTemperature: stored?.preferredTemperature || species.preferredTemperature,
+      preferredWaterCondition: stored?.preferredWaterCondition || species.preferredTurbidity.conditions[0] || 'Not specified'
+    };
+  });
+  const otherFish = fishInventory.filter((fish) => !fishSpecies.some((species) => species.name.toLowerCase() === fish.name.toLowerCase()));
+  return [...recommendedFish, ...otherFish].sort((a, b) => a.name.localeCompare(b.name));
+};
 
 const addFishInventory = (payload) => {
   const name = String(payload.name || '').trim().replace(/\s+/g, ' ');
@@ -182,14 +205,7 @@ const server = http.createServer(async (req, res) => {
         apiBaseUrl: '',
         ...settings,
         turbidityUnit: 'NTU',
-        fishSpecies: [
-          { name: 'Guppy', preferredTemperature: { min: 22, max: 30 }, preferredTurbidity: { conditions: ['Clear'] }, description: 'A small, colorful freshwater aquarium fish.' },
-          { name: 'Molly', preferredTemperature: { min: 24, max: 28 }, preferredTurbidity: { conditions: ['Clear'] }, description: 'A peaceful livebearing freshwater aquarium fish.' },
-          { name: 'Betta', preferredTemperature: { min: 24, max: 28 }, preferredTurbidity: { conditions: ['Clear'] }, description: 'A freshwater fish known for its flowing fins.' },
-          { name: 'Platy', preferredTemperature: { min: 21, max: 28 }, preferredTurbidity: { conditions: ['Clear'] }, description: 'A small, active livebearing freshwater fish.' },
-          { name: 'Neon Tetra', preferredTemperature: { min: 21, max: 28 }, preferredTurbidity: { conditions: ['Clear'] }, description: 'A small schooling freshwater aquarium fish.' },
-          { name: 'Swordtail', preferredTemperature: { min: 22, max: 30 }, preferredTurbidity: { conditions: ['Clear'] }, description: 'An active livebearing freshwater aquarium fish.' }
-        ]
+        fishSpecies
       };
       send(res, 200, `window.AQUASENSE_DEMO_MODE = false;\nwindow.AQUASENSE_CONFIG = ${JSON.stringify(config, null, 2)};\n`, 'text/javascript; charset=utf-8');
       return;
@@ -201,13 +217,15 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && url.pathname === '/api/fish-inventory') {
-      send(res, 200, JSON.stringify({ fish: fishInventory, total: fishInventory.reduce((sum, fish) => sum + fish.count, 0) }));
+      const fish = getFishInventory();
+      send(res, 200, JSON.stringify({ fish, total: fish.reduce((sum, item) => sum + item.count, 0) }));
       return;
     }
 
     if (req.method === 'POST' && url.pathname === '/api/fish-inventory') {
       const payload = JSON.parse(await readBody(req) || '{}');
-      const fish = addFishInventory(payload);
+      addFishInventory(payload);
+      const fish = getFishInventory();
       send(res, 201, JSON.stringify({ ok: true, fish, total: fish.reduce((sum, item) => sum + item.count, 0) }));
       return;
     }
