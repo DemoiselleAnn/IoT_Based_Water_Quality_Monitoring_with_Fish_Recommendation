@@ -3,8 +3,23 @@
   // Development adapter only: replace with authenticated account APIs in production.
   const key = 'aquasense.mock.profile';
   const demoAccount = { name: 'Jamie Dela Cruz', email: 'jamie.delacruz@email.com', password: 'AquaSense123!' };
-  const account = { ...demoAccount };
-  try { const saved = JSON.parse(localStorage.getItem(key)); if (saved && typeof saved.name === 'string' && typeof saved.email === 'string') Object.assign(account, { name: saved.name, email: saved.email }); } catch {}
+  // Extra profile details shown and edited on the Profile page.
+  const extraFields = ['phone', 'role', 'aquarium', 'location', 'bio'];
+  const extraDefaults = { phone: '', role: 'Aquarium Owner', aquarium: 'Home Aquarium', location: '', bio: '' };
+  const account = { ...demoAccount, ...extraDefaults, memberSince: new Date().toISOString() };
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved && typeof saved.name === 'string' && typeof saved.email === 'string') {
+      Object.assign(account, { name: saved.name, email: saved.email });
+      for (const field of extraFields) if (typeof saved[field] === 'string') account[field] = saved[field];
+      if (typeof saved.memberSince === 'string') account.memberSince = saved.memberSince;
+    }
+  } catch {}
+  try {
+    const saved = JSON.parse(localStorage.getItem(key)) || {};
+    if (typeof saved.memberSince !== 'string') localStorage.setItem(key, JSON.stringify({ name: account.name, email: account.email, ...Object.fromEntries(extraFields.map(field => [field, account[field]])), memberSince: account.memberSince }));
+  } catch {}
+  const editableFields = ['name', 'email', ...extraFields];
   let signedIn = sessionStorage.getItem('aquasense.mock.signedOut') !== 'true';
   let editing = false, returnFocus;
   const normalize = value => value.trim().replace(/\s+/g, ' ');
@@ -15,14 +30,22 @@
     $('account-initials').textContent = initials(account.name);
     $('profile-button').querySelector('.avatar').textContent = initials(account.name);
     $('profile-button').querySelector('strong').textContent = account.name;
-    $('profile-button').setAttribute('aria-label', `${account.name}, Aquarium Owner`);
+    const role = account.role || 'Aquarium Owner';
+    $('profile-button').querySelector('small').textContent = role;
+    $('profile-button').setAttribute('aria-label', `${account.name}, ${role}`);
+    $('account-role-tag').textContent = role;
+    $('account-location-tag').textContent = account.location;
+    $('account-location-tag').hidden = !account.location;
+    const since = new Date(account.memberSince);
+    $('account-member-since').textContent = Number.isFinite(since.getTime()) ? since.toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' }) : '—';
     const hour = new Date().getHours();
     $('greeting').textContent = `${hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}, ${account.name.split(' ')[0]}.`;
-    if (!editing) { $('profile-name').value = account.name; $('profile-email').value = account.email; }
+    if (!editing) for (const field of editableFields) $('profile-' + field).value = account[field] || '';
   };
   const setEditing = value => {
     editing = value;
-    for (const field of ['name', 'email']) { $('profile-' + field).readOnly = !value; $('profile-' + field).removeAttribute('aria-invalid'); $(field + '-error').textContent = ''; }
+    for (const field of editableFields) { $('profile-' + field).readOnly = !value; $('profile-' + field).removeAttribute('aria-invalid'); }
+    for (const field of ['name', 'email', 'phone']) $(field + '-error').textContent = '';
     $('edit-profile').hidden = value; $('save-profile').hidden = !value; $('cancel-profile').hidden = !value;
     render();
     (value ? $('profile-name') : $('edit-profile')).focus();
@@ -32,12 +55,13 @@
   $('profile-form').onsubmit = event => {
     event.preventDefault(); if (!editing) return;
     const name = normalize($('profile-name').value), email = $('profile-email').value.trim();
-    const errors = { name: name ? '' : 'Name is required.', email: !email ? 'Email is required.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'Enter a valid email address.' };
-    for (const field of ['name', 'email']) { $(field + '-error').textContent = errors[field]; $('profile-' + field).setAttribute('aria-invalid', String(Boolean(errors[field]))); }
+    const extras = Object.fromEntries(extraFields.map(field => [field, field === 'bio' ? $('profile-bio').value.trim() : normalize($('profile-' + field).value)]));
+    const errors = { name: name ? '' : 'Name is required.', email: !email ? 'Email is required.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'Enter a valid email address.', phone: !extras.phone || /^\+?[\d\s()-]{7,20}$/.test(extras.phone) ? '' : 'Enter a valid phone number.' };
+    for (const field of ['name', 'email', 'phone']) { $(field + '-error').textContent = errors[field]; $('profile-' + field).setAttribute('aria-invalid', String(Boolean(errors[field]))); }
     const invalid = Object.keys(errors).find(field => errors[field]);
     if (invalid) { $('profile-' + invalid).focus(); return; }
-    try { localStorage.setItem(key, JSON.stringify({ name, email })); } catch { $('account-message').textContent = 'Unable to save your profile. Please try again.'; return; }
-    Object.assign(account, { name, email }); setEditing(false); $('account-message').textContent = 'Profile updated successfully.';
+    try { localStorage.setItem(key, JSON.stringify({ name, email, ...extras, memberSince: account.memberSince })); } catch { $('account-message').textContent = 'Unable to save your profile. Please try again.'; return; }
+    Object.assign(account, { name, email, ...extras }); setEditing(false); $('account-message').textContent = 'Profile updated successfully.';
   };
   const close = () => {
     $('account-modal').classList.remove('open'); $('account-modal').hidden = true; $('password-form').reset();

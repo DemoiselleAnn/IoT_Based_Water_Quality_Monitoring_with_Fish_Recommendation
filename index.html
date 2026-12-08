@@ -24,7 +24,6 @@
         <a class="nav-link" href="#fish-recommendations" aria-label="Fish Recommendation" title="Fish Recommendation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.2-5.5 9-5.5 9 5.5 9 5.5-3.2 5.5-9 5.5S3 12 3 12Z"/><path d="m3 12-2.2-3v6L3 12Zm9-1.5h.01"/><circle cx="16.5" cy="10" r=".7" fill="currentColor"/></svg><span>Fish Recommendation</span></a>
         <a class="nav-link" href="#fish-inventory" aria-label="Fish Inventory" title="Fish Inventory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.2-5.5 9-5.5 9 5.5 9 5.5-3.2 5.5-9 5.5S3 12 3 12Z"/><path d="m3 12-2.2-3v6L3 12Zm9-1.5h.01"/><circle cx="16.5" cy="10" r=".7" fill="currentColor"/></svg><span>Fish Inventory</span></a>
         <a class="nav-link" href="#history" data-page="History" aria-label="History" title="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.1 11a9 9 0 1 1 .5 5.2"/><path d="M3 4v6h6M12 7v5l3 2"/></svg><span>History</span></a>
-        <a class="nav-link" href="#alerts" data-page="Alerts" aria-label="Alerts" title="Alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Alerts</span><span class="nav-badge" id="alert-count" hidden>0</span></a>
         <a class="nav-link" href="#admin-settings" data-page="Admin" aria-label="Admin Settings" title="Admin Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg><span>Admin Settings</span></a>
       </nav>
       <div class="nav-spacer"></div>
@@ -44,7 +43,13 @@
         <div><div class="topbar-title" id="topbar-title">Dashboard</div><div class="topbar-subtitle">Aquarium monitoring system <span class="demo-data-label" id="demo-data-label" hidden>· Mock data</span></div></div>
         <div class="topbar-actions">
           <div class="system-pill" id="system-pill" aria-live="polite"><span class="status-dot"></span><span id="system-status">Device Offline</span><span class="sep">•</span><span class="system-live-label" id="system-data-label">No data received</span></div>
-          <button class="icon-button" id="notification-button" type="button" aria-label="Alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-mark" id="notification-mark" hidden></span></button>
+          <div class="alerts-menu" id="alerts-menu">
+            <button class="icon-button" id="notification-button" type="button" aria-label="Alerts" aria-haspopup="true" aria-expanded="false" aria-controls="alerts-dropdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-count" id="notification-mark" hidden>0</span></button>
+            <div class="alerts-dropdown" id="alerts-dropdown" role="dialog" aria-label="Sensor alerts" hidden>
+              <div class="alerts-dropdown-head"><div><strong>Alerts</strong><small>Temperature and turbidity events</small></div><button class="alerts-clear" id="alerts-clear" type="button">Clear all</button></div>
+              <div class="alerts-dropdown-list" id="alert-list"></div>
+            </div>
+          </div>
           <span class="top-divider"></span>
           <button class="profile-button" id="profile-button" type="button" aria-label="Jamie Dela Cruz, Aquarium Owner"><span class="avatar">JD</span><span class="profile-copy"><strong>Jamie Dela Cruz</strong><small>Aquarium Owner</small></span><svg class="profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
         </div>
@@ -69,19 +74,10 @@
           </article>
         </section>
 
-        <section class="condition-card" id="condition-card" aria-live="polite" aria-label="Overall monitored water condition">
-          <div class="condition-main"><span class="condition-check" id="condition-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg></span><div><div class="condition-label">WATER CONDITION</div><div class="condition-state" id="condition-state">WAITING</div></div></div>
-          <div class="condition-explanation" id="condition-explanation">Waiting for fresh temperature and turbidity readings to assess the configured ranges.</div>
-          <div class="condition-details"><div class="condition-detail"><div class="condition-detail-label">TEMPERATURE</div><div class="condition-detail-value" id="temperature-summary">— Not available</div></div><div class="condition-detail"><div class="condition-detail-label">TURBIDITY</div><div class="condition-detail-value" id="turbidity-summary">— Not available</div></div></div>
-        </section>
-
         <section class="compatibility" id="fish-compatibility" aria-labelledby="compatibility-title">
           <div class="section-heading"><div><h2 id="compatibility-title">Fish Compatibility</h2><p>Suitable based on your currently monitored water parameters.</p></div><a class="text-link" href="#fish-recommendations" id="all-recommendations">View all recommendations<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></a></div>
-          <div class="fish-grid">
-            <button class="fish-card" type="button" data-fish="Guppy" aria-label="View Guppy recommendation details"><img src="assets\fish\guppy.jpg" alt="Colorful fish swimming in an aquarium" loading="lazy"><span class="fish-card-content"><span><span class="fish-suitable pending" data-fish-status>Awaiting readings</span><span class="fish-name">Guppy</span></span><span class="fish-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></span></button>
-            <button class="fish-card" type="button" data-fish="Molly" aria-label="View Molly recommendation details"><img src="assets\fish\molly.jpg" alt="Tropical aquarium fish" loading="lazy"><span class="fish-card-content"><span><span class="fish-suitable pending" data-fish-status>Awaiting readings</span><span class="fish-name">Molly</span></span><span class="fish-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></span></button>
-            <button class="fish-card" type="button" data-fish="Betta" aria-label="View Betta recommendation details"><img src="assets\fish\betta.jpg   " alt="Betta fish with flowing fins" loading="lazy"><span class="fish-card-content"><span><span class="fish-suitable pending" data-fish-status>Awaiting readings</span><span class="fish-name">Betta</span></span><span class="fish-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></span></button>
-          </div>
+          <div class="fish-grid" id="dashboard-fish-grid"></div>
+          <p class="fish-grid-empty" id="dashboard-fish-empty" aria-live="polite">Waiting for live readings to find suitable fish.</p>
           <div class="page-footer">Sensor status is based only on temperature and turbidity.</div>
         </section>
       </main>
@@ -172,26 +168,44 @@
           <section class="history-empty" id="history-empty" hidden><h2>No readings available</h2><p>No sensor readings were recorded during the selected period.</p></section>
           <section class="history-table-section" id="history-table-section" aria-labelledby="recent-readings-title">
             <div class="history-table-heading"><h2 id="recent-readings-title">Recent Readings</h2><span id="history-record-summary"></span></div>
-            <div class="history-table-wrap"><table class="history-table"><thead><tr><th scope="col">TIME</th><th scope="col">TEMPERATURE</th><th scope="col">TURBIDITY</th><th scope="col">CONDITION</th><th scope="col">STATUS</th></tr></thead><tbody id="history-table-body"></tbody></table></div>
+            <div class="history-table-wrap"><table class="history-table"><thead><tr><th scope="col">DATE &amp; TIME</th><th scope="col">TEMPERATURE</th><th scope="col">TEMP STATUS</th><th scope="col">TURBIDITY</th><th scope="col">TURBIDITY STATUS</th></tr></thead><tbody id="history-table-body"></tbody></table></div>
             <nav class="history-pagination" id="history-pagination" aria-label="History pages"></nav>
           </section>
         </section>
       </main>
-      <main class="content routed-view" id="alerts-page" hidden>
-        <section aria-labelledby="alerts-title">
-          <div class="section-heading"><div><h2 id="alerts-title">Alerts</h2><p>Abnormal events from the temperature and turbidity sensors.</p></div><a class="text-link" href="#dashboard">Back to dashboard</a></div>
-          <div class="alert-list" id="alert-list"></div>
-        </section>
-      </main>
       <main class="content routed-view" id="profile-page" hidden>
-        <h1>Profile</h1><p class="account-intro">Manage your basic account information.</p>
+        <h1>Profile</h1><p class="account-intro">Manage your account information and see a summary of your aquarium.</p>
         <section class="account-card" aria-label="Account information">
-          <header class="account-hero"><span class="account-avatar" id="account-initials">JD</span><div><h2 id="account-name">Jamie Dela Cruz</h2><p id="account-email">jamie.delacruz@email.com</p></div></header>
+          <header class="account-hero"><span class="account-avatar" id="account-initials">JD</span><div><h2 id="account-name">Jamie Dela Cruz</h2><p id="account-email">jamie.delacruz@email.com</p><div class="account-tags"><span class="account-tag" id="account-role-tag">Aquarium Owner</span><span class="account-tag muted" id="account-location-tag" hidden></span></div></div></header>
           <form id="profile-form" class="account-body" novalidate>
-            <div class="account-fields"><div><label for="profile-name">NAME</label><input id="profile-name" autocomplete="name" readonly aria-describedby="name-error"><small class="account-error" id="name-error"></small></div><div><label for="profile-email">EMAIL</label><input id="profile-email" type="email" autocomplete="email" readonly aria-describedby="email-error"><small class="account-error" id="email-error"></small></div></div>
+            <h3 class="account-section-title">Personal information</h3>
+            <div class="account-fields">
+              <div><label for="profile-name">NAME</label><input id="profile-name" autocomplete="name" readonly aria-describedby="name-error"><small class="account-error" id="name-error"></small></div>
+              <div><label for="profile-email">EMAIL</label><input id="profile-email" type="email" autocomplete="email" readonly aria-describedby="email-error"><small class="account-error" id="email-error"></small></div>
+              <div><label for="profile-phone">PHONE NUMBER</label><input id="profile-phone" type="tel" autocomplete="tel" readonly placeholder="Not set" aria-describedby="phone-error"><small class="account-error" id="phone-error"></small></div>
+              <div><label for="profile-role">ROLE</label><input id="profile-role" autocomplete="organization-title" readonly placeholder="Not set"></div>
+              <div><label for="profile-aquarium">AQUARIUM / FARM NAME</label><input id="profile-aquarium" autocomplete="organization" readonly placeholder="Not set"></div>
+              <div><label for="profile-location">LOCATION</label><input id="profile-location" autocomplete="address-level2" readonly placeholder="Not set"></div>
+              <div class="account-field-wide"><label for="profile-bio">ABOUT</label><textarea id="profile-bio" rows="3" readonly placeholder="Not set"></textarea></div>
+            </div>
             <div class="account-actions"><button class="account-primary" id="edit-profile" type="button">Edit Profile</button><button class="account-primary" id="save-profile" type="submit" hidden>Save Changes</button><button class="account-secondary" id="cancel-profile" type="button" hidden>Cancel</button><button class="account-secondary" id="change-password" type="button">Change Password</button></div>
             <p id="account-message" role="status"></p>
+            <p class="account-meta">Member since <span id="account-member-since">—</span></p>
           </form>
+        </section>
+        <section class="account-card profile-overview" aria-labelledby="profile-overview-title">
+          <div class="account-body">
+            <h3 class="account-section-title" id="profile-overview-title">Aquarium overview</h3>
+            <div class="profile-stats">
+              <div class="profile-stat"><span class="profile-stat-label">DEVICE</span><strong id="profile-device-id">aquasense-esp32</strong><span class="profile-stat-note" id="profile-device-status"><span class="profile-dot"></span>Offline</span></div>
+              <div class="profile-stat"><span class="profile-stat-label">LAST READING</span><strong id="profile-last-reading">No data</strong><span class="profile-stat-note" id="profile-last-reading-time">Waiting for the ESP32</span></div>
+              <div class="profile-stat"><span class="profile-stat-label">READINGS RECORDED</span><strong id="profile-reading-count">0</strong><span class="profile-stat-note">Last 30 days</span></div>
+              <div class="profile-stat"><span class="profile-stat-label">FISH IN INVENTORY</span><strong id="profile-fish-total">—</strong><span class="profile-stat-note" id="profile-fish-types">Loading inventory…</span></div>
+              <div class="profile-stat"><span class="profile-stat-label">TEMPERATURE LIMITS</span><strong id="profile-temp-range">—</strong><span class="profile-stat-note" id="profile-temp-critical">—</span></div>
+              <div class="profile-stat"><span class="profile-stat-label">TURBIDITY LIMITS</span><strong id="profile-turbidity-range">—</strong><span class="profile-stat-note" id="profile-turbidity-moderate">—</span></div>
+            </div>
+            <div class="account-actions"><a class="account-secondary" href="#fish-inventory">Manage fish inventory</a><a class="account-secondary" href="#admin-settings">Edit water limits</a></div>
+          </div>
         </section>
       </main>
       <main class="content routed-view" id="admin-settings-page" hidden>
@@ -335,6 +349,11 @@
       const badge = (element, text, level) => {
         element.textContent = text;
         element.className = `state-badge${level ? ` ${level}` : ''}`;
+        const card = element.closest('.sensor-card');
+        if (card) {
+          card.classList.remove('status-normal', 'status-warning', 'status-critical');
+          if (['normal', 'warning', 'critical'].includes(level)) card.classList.add(`status-${level}`);
+        }
       };
       const classifyTemperature = (value) => {
         const range = config.temperatureRangeC;
@@ -408,10 +427,6 @@
         return records;
       };
       if (demoMode) state.historyRecords = createMockHistoryRecords();
-      const setSummary = (element, level, label) => {
-        const icon = level === 'normal' ? '✓' : level === 'warning' ? '⚠' : level === 'critical' ? '!' : '—';
-        element.textContent = `${icon} ${label}`;
-      };
       const renderTrend = (id, values, label) => {
         const trend = byId(id);
         const usableValues = values.filter(Number.isFinite).slice(-6);
@@ -557,6 +572,40 @@
         card.append(imageWrap, content);
         byId('compatible-fish-grid').append(card);
       };
+      // Dashboard "Fish Compatibility": show only species that suit the current live reading.
+      const renderDashboardFish = (reading, waitingMessage) => {
+        const configured = speciesRequirements().filter(hasUsableRequirements);
+        const matches = reading ? configured.filter((species) => evaluateSpecies(species, reading).suitable) : [];
+        const renderKey = JSON.stringify([waitingMessage || '', matches.map((species) => species.name)]);
+        if (state.dashboardFishKey === renderKey) return;
+        state.dashboardFishKey = renderKey;
+        const grid = byId('dashboard-fish-grid');
+        const empty = byId('dashboard-fish-empty');
+        grid.replaceChildren();
+        matches.forEach((species) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'fish-card';
+          card.setAttribute('aria-label', `View ${species.name} recommendation details`);
+          const image = document.createElement('img');
+          image.src = species.image || speciesImages[species.name] || speciesImages.Guppy;
+          image.alt = `${species.name} aquarium fish`;
+          image.loading = 'lazy';
+          const content = document.createElement('span');
+          content.className = 'fish-card-content';
+          content.innerHTML = '<span><span class="fish-suitable">Suitable</span><span class="fish-name"></span></span><span class="fish-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>';
+          content.querySelector('.fish-name').textContent = species.name;
+          card.append(image, content);
+          card.addEventListener('click', () => openSpeciesDetails(species));
+          grid.append(card);
+        });
+        grid.hidden = matches.length === 0;
+        empty.hidden = matches.length > 0;
+        empty.textContent = waitingMessage
+          || (!reading ? 'Waiting for live readings to find suitable fish.'
+            : configured.length === 0 ? 'Fish temperature and turbidity requirements are not configured.'
+              : 'No fish are suitable for the current water conditions. Improve the water and keep monitoring.');
+      };
       const updateRecommendations = (reading, online) => {
         const species = speciesRequirements();
         const hasTemperature = Boolean(reading && Number.isFinite(reading.temperatureC));
@@ -653,7 +702,7 @@
       const showHistoryTooltip = (tooltip, chartWrap, point, record, parameter) => {
         const isTemperature = parameter === 'temperature';
         const value = isTemperature ? `${record.temperature.toFixed(1)}°C` : `${record.turbidity.toFixed(1)} NTU`;
-        tooltip.innerHTML = `<strong>${historyDateTime(record.timestamp, { hour: 'numeric', minute: '2-digit' })}</strong>${isTemperature ? 'Temperature' : 'Turbidity'}: ${value}${isTemperature ? '' : `<br>Condition: ${record.turbidity_condition}`}`;
+        tooltip.innerHTML = `<strong>${historyDateTime(record.timestamp, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</strong>${isTemperature ? 'Temperature' : 'Turbidity'}: ${value}${isTemperature ? '' : `<br>Condition: ${record.turbidity_condition}`}`;
         const x = Number(point.getAttribute('cx')) / 620 * chartWrap.clientWidth;
         const y = Number(point.getAttribute('cy')) / 190 * chartWrap.clientHeight;
         tooltip.style.left = `${x}px`;
@@ -756,19 +805,22 @@
         tbody.replaceChildren();
         pageRecords.forEach((record) => {
           const row = document.createElement('tr');
+          const temperatureStatus = classifyTemperature(record.temperature);
+          const turbidityStatus = classifyTurbidity(record.turbidity);
+          const temperatureLabel = temperatureStatus.level === 'critical' ? `Critical ${temperatureStatus.label}` : temperatureStatus.label;
           const cells = [
-            historyDateTime(record.timestamp, { hour: 'numeric', minute: '2-digit' }),
+            historyDateTime(record.timestamp, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }),
             `${record.temperature.toFixed(1)}°C`,
+            { label: temperatureLabel, level: temperatureStatus.level },
             `${record.turbidity.toFixed(1)} NTU`,
-            record.turbidity_condition,
-            record.status
+            { label: turbidityStatus.label, level: turbidityStatus.level }
           ];
-          cells.forEach((value, index) => {
+          cells.forEach((value) => {
             const cell = document.createElement('td');
-            if (index === 4) {
+            if (typeof value === 'object') {
               const badgeElement = document.createElement('span');
-              badgeElement.className = `history-status ${record.status.toLowerCase()}`;
-              badgeElement.textContent = record.status;
+              badgeElement.className = `history-status ${value.level}`;
+              badgeElement.textContent = value.label;
               cell.append(badgeElement);
             } else cell.textContent = value;
             row.append(cell);
@@ -802,6 +854,63 @@
         if (endPage < pageCount) pagination.append(document.createTextNode('…'));
         addButton('Next', Math.min(pageCount, state.historyPage + 1), { disabled: state.historyPage === pageCount });
       };
+      // Profile page "Aquarium overview" card.
+      function renderProfileOverview(reading, online) {
+        byId('profile-device-id').textContent = state.deviceId || 'aquasense-esp32';
+        const status = byId('profile-device-status');
+        status.className = `profile-stat-note${online ? ' online' : ''}`;
+        status.lastChild.textContent = online ? 'Connected · live data' : reading ? 'Offline · no live data' : 'Offline';
+        const parts = [];
+        if (reading && Number.isFinite(reading.temperatureC)) parts.push(`${reading.temperatureC.toFixed(1)}°C`);
+        if (reading && Number.isFinite(reading.turbidityNTU)) parts.push(`${reading.turbidityNTU.toFixed(1)} ${config.turbidityUnit || 'NTU'}`);
+        byId('profile-last-reading').textContent = parts.length ? parts.join(' · ') : 'No data';
+        byId('profile-last-reading-time').textContent = reading ? `${new Date(reading.receivedAt).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} (${timeAgo(reading.receivedAt)})` : 'Waiting for the ESP32';
+        byId('profile-reading-count').textContent = state.historyRecords.length.toLocaleString();
+        const temperature = config.temperatureRangeC;
+        byId('profile-temp-range').textContent = temperature && Number.isFinite(temperature.min) ? `${temperature.min}–${temperature.max}°C normal` : 'Not set';
+        byId('profile-temp-critical').textContent = temperature && Number.isFinite(temperature.criticalMax) ? `Critical below ${temperature.criticalMin}°C or above ${temperature.criticalMax}°C` : '—';
+        const turbidity = config.turbidityRangeNTU;
+        const unit = config.turbidityUnit || 'NTU';
+        byId('profile-turbidity-range').textContent = turbidity && Number.isFinite(turbidity.clearMax) ? `Clear ≤ ${turbidity.clearMax} ${unit}` : 'Not set';
+        byId('profile-turbidity-moderate').textContent = turbidity && Number.isFinite(turbidity.moderateMax) ? `Moderate ≤ ${turbidity.moderateMax} ${unit} · Critical above` : '—';
+      }
+      const loadProfileFish = async () => {
+        try {
+          const response = await fetch('/api/fish-inventory');
+          const result = await response.json();
+          const fish = Array.isArray(result.fish) ? result.fish : [];
+          const total = fish.reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+          const stocked = fish.filter((item) => Number(item.count) > 0);
+          byId('profile-fish-total').textContent = total.toLocaleString();
+          byId('profile-fish-types').textContent = stocked.length ? `${stocked.length} type${stocked.length === 1 ? '' : 's'}: ${stocked.map((item) => item.name).join(', ')}` : 'No fish stocked yet';
+        } catch {
+          byId('profile-fish-total').textContent = '—';
+          byId('profile-fish-types').textContent = 'Inventory unavailable';
+        }
+      };
+      // Alert bell: one entry per abnormal reading, but the same message is repeated at most once per minute.
+      const ALERT_REPEAT_MS = 60000;
+      const MAX_ALERTS = 20;
+      function recordAlerts(temperatureC, turbidityNTU, time, countUnread) {
+        const checks = [
+          ['Temperature', Number.isFinite(temperatureC) ? classifyTemperature(temperatureC) : null],
+          ['Turbidity', Number.isFinite(turbidityNTU) ? classifyTurbidity(turbidityNTU) : null]
+        ];
+        let added = false;
+        checks.forEach(([sensor, status]) => {
+          if (!status || (status.level !== 'warning' && status.level !== 'critical')) return;
+          const message = `${sensor}: ${status.label}.`;
+          const duplicate = state.alerts.some((alert) => alert.message === message && Math.abs(alert.time - time) < ALERT_REPEAT_MS);
+          if (duplicate) return;
+          state.alerts.push({ message, level: status.level, time });
+          added = true;
+          if (countUnread && byId('alerts-dropdown').hidden) state.unreadAlerts += 1;
+        });
+        if (added) {
+          state.alerts.sort((left, right) => left.time - right.time);
+          state.alerts = state.alerts.slice(-MAX_ALERTS);
+        }
+      }
       window.aquaSenseSetHistoryRecords = (records) => {
         state.historyRecords = Array.isArray(records) ? records.flatMap((record) => {
           const timestamp = new Date(record.timestamp).getTime();
@@ -811,6 +920,8 @@
           const derived = recordFromReading({ receivedAt: timestamp, temperatureC: temperature, turbidityNTU: turbidity });
           return [{ ...derived, ...record, timestamp, temperature, turbidity, turbidity_condition: derived.turbidity_condition, status: record.status || derived.status }];
         }).sort((left, right) => left.timestamp - right.timestamp) : [];
+        // Fill the alert bell from saved readings so recent alerts show right after a page load.
+        state.historyRecords.forEach((record) => recordAlerts(record.temperature, record.turbidity, record.timestamp, false));
         state.historyPage = 1;
         state.historyRenderKey = null;
         renderHistory();
@@ -866,6 +977,7 @@
         const hasTurbidity = Boolean(reading && Number.isFinite(reading.turbidityNTU));
         updateMonitoringPage(reading, online);
         updateRecommendations(reading, online);
+        renderProfileOverview(reading, online);
         renderHistory();
         const temperatureTrend = demoMode ? config.temperatureTrendC : state.history.map((entry) => entry.temperatureC);
         const turbidityTrend = demoMode ? config.turbidityTrendNTU : state.history.map((entry) => entry.turbidityNTU);
@@ -876,9 +988,9 @@
         byId('demo-data-label').hidden = !demoMode;
         byId('turbidity-unit').textContent = config.turbidityUnit || 'sensor units';
         byId('turbidity-note').textContent = config.turbidityUnit ? `Calibrated output in ${config.turbidityUnit}.` : 'Display unit follows sensor calibration.';
-        byId('alert-count').hidden = state.unreadAlerts === 0;
-        byId('alert-count').textContent = state.unreadAlerts;
         byId('notification-mark').hidden = state.unreadAlerts === 0;
+        byId('notification-mark').textContent = state.unreadAlerts > 9 ? '9+' : state.unreadAlerts;
+        if (!byId('alerts-dropdown').hidden) renderAlertList();
         byId('system-pill').classList.toggle('online', online);
         byId('system-status').textContent = online ? 'System Online' : 'Device Offline';
         byId('system-data-label').textContent = online ? 'Live data' : reading && reading.connected === false ? 'No data received' : reading ? `Last data received ${timeAgo(reading.receivedAt)}` : 'No data received';
@@ -900,14 +1012,8 @@
           badge(byId('turbidity-badge'), 'No data');
           byId('temperature-interpretation').textContent = 'Waiting for sensor data';
           byId('turbidity-interpretation').textContent = 'Waiting for sensor data';
-          byId('condition-card').className = 'condition-card';
-          byId('condition-icon').textContent = '…';
-          byId('condition-state').textContent = 'WAITING';
-          byId('condition-explanation').textContent = 'Waiting for fresh temperature and turbidity readings to assess the configured ranges.';
-          setSummary(byId('temperature-summary'), 'unknown', 'Not available');
-          setSummary(byId('turbidity-summary'), 'unknown', 'Not available');
           byId('overview-copy').textContent = 'Waiting for current temperature and turbidity readings.';
-          document.querySelectorAll('[data-fish-status]').forEach((item) => { item.textContent = 'Awaiting readings'; item.className = 'fish-suitable pending'; });
+          renderDashboardFish(null, 'Waiting for live readings to find suitable fish.');
           document.querySelectorAll('[data-recommendation-status]').forEach((item) => { item.textContent = 'Awaiting readings'; item.className = 'state-badge'; });
           return;
         }
@@ -919,42 +1025,22 @@
         badge(byId('turbidity-badge'), turbidity.label, turbidity.level);
         byId('temperature-interpretation').textContent = temperature.level === 'no-data' ? 'No Data' : temperature.level === 'normal' ? 'Within configured range' : temperature.level === 'unknown' ? 'Acceptable range not configured' : `Temperature is ${temperature.label.toLowerCase()} of configured range`;
         byId('turbidity-interpretation').textContent = turbidity.led ? `${turbidity.condition} · ${turbidity.led} LED` : turbidity.condition;
-        setSummary(byId('temperature-summary'), temperature.level, temperature.label);
-        setSummary(byId('turbidity-summary'), turbidity.level, turbidity.condition);
         if (!online) {
           badge(byId('temperature-badge'), hasTemperature ? 'Stale data' : 'No Data');
           badge(byId('turbidity-badge'), hasTurbidity ? 'Stale data' : 'No Data');
           byId('temperature-interpretation').textContent = hasTemperature ? `Last reading: ${temperature.level === 'normal' ? 'within configured range' : temperature.level === 'unknown' ? 'range not configured' : `${temperature.label.toLowerCase()} of configured range`}` : 'No Data';
           byId('turbidity-interpretation').textContent = hasTurbidity ? `Last reading: ${turbidity.condition}` : 'No Data';
-          byId('temperature-summary').textContent = hasTemperature ? `Last known: ${temperature.label}` : '— No Data';
-          byId('turbidity-summary').textContent = hasTurbidity ? `Last known: ${turbidity.condition}` : '— No Data';
-          byId('condition-card').className = 'condition-card warning';
-          byId('condition-icon').textContent = '⚠';
-          byId('condition-state').textContent = 'WARNING';
-          byId('condition-explanation').textContent = 'Readings are stale. Current water condition cannot be confirmed until fresh sensor data arrives.';
           byId('overview-copy').textContent = 'Showing the last received readings; they are not live.';
-          document.querySelectorAll('[data-fish-status]').forEach((item) => { item.textContent = 'Data is stale'; item.className = 'fish-suitable pending'; });
+          renderDashboardFish(null, 'Readings are stale. Suitable fish will appear when live data returns.');
           document.querySelectorAll('[data-recommendation-status]').forEach((item) => { item.textContent = 'Data is stale'; item.className = 'state-badge'; });
           return;
         }
         const levels = [temperature.level, turbidity.level];
         const overall = levels.includes('critical') ? 'critical' : levels.includes('warning') || levels.includes('unknown') || levels.includes('no-data') ? 'warning' : 'normal';
-        const title = overall === 'normal' ? 'GOOD' : overall === 'warning' ? 'WARNING' : 'CRITICAL';
-        const issue = temperature.level === 'no-data' ? 'Temperature sensor is not providing valid readings.' : temperature.level !== 'normal' ? `Temperature is ${temperature.level === 'unknown' ? 'missing a configured acceptable range' : `${temperature.label.toLowerCase()} of the configured acceptable range`}.` : turbidity.level === 'no-data' ? 'Turbidity sensor is not providing valid readings.' : turbidity.level !== 'normal' ? `Turbidity is ${turbidity.level === 'unknown' ? 'missing a configured acceptable range' : turbidity.condition.toLowerCase()}.` : 'Temperature and turbidity are currently within the configured acceptable ranges.';
-        byId('condition-card').className = `condition-card${overall === 'normal' ? '' : ` ${overall}`}`;
-        byId('condition-icon').textContent = overall === 'normal' ? '✓' : overall === 'warning' ? '⚠' : '!';
-        byId('condition-state').textContent = title;
-        byId('condition-explanation').textContent = issue;
+        const issue = temperature.level === 'no-data' ? 'Temperature sensor is not providing valid readings.' : temperature.level !== 'normal' ? `Temperature is ${temperature.level === 'unknown' ? 'missing a configured acceptable range' : `${temperature.label.toLowerCase()} of the configured acceptable range`}.` : turbidity.level === 'no-data' ? 'Turbidity sensor is not providing valid readings.' : turbidity.level !== 'normal' ? (turbidity.level === 'unknown' ? 'Turbidity is missing a configured acceptable range.' : `Water has ${turbidity.condition.toLowerCase()}.`) : 'Temperature and turbidity are currently within the configured acceptable ranges.';
         byId('overview-copy').textContent = 'Your monitored water parameters are currently within the configured acceptable ranges.';
         if (overall !== 'normal') byId('overview-copy').textContent = issue;
-        document.querySelectorAll('.fish-card').forEach((card) => {
-          const species = speciesRequirements().find((fish) => fish.name === card.dataset.fish);
-          const result = species && hasUsableRequirements(species) && hasTemperature && hasTurbidity ? evaluateSpecies(species, reading) : null;
-          const item = card.querySelector('[data-fish-status]');
-          item.textContent = result ? result.suitable ? 'Suitable' : 'Not a match' : 'Not evaluated';
-          const suitable = Boolean(result && result.suitable);
-          item.className = `fish-suitable${suitable ? '' : ' pending'}`;
-        });
+        renderDashboardFish(hasTemperature && hasTurbidity ? reading : null);
         document.querySelectorAll('[data-recommendation-status]').forEach((item) => {
           const species = speciesRequirements().find((fish) => fish.name === item.dataset.recommendationStatus);
           const result = species && hasUsableRequirements(species) && hasTemperature && hasTurbidity ? evaluateSpecies(species, reading) : null;
@@ -972,6 +1058,7 @@
         if (!hasTemperature && !hasTurbidity && typeof detail.connected !== 'boolean') return;
         const timestamp = detail.receivedAt ? new Date(detail.receivedAt).getTime() : Date.now();
         if (!Number.isFinite(timestamp)) return;
+        if (typeof detail.deviceId === 'string' && detail.deviceId) state.deviceId = detail.deviceId;
         if (!hasTemperature && !hasTurbidity && state.reading) {
           state.reading.connected = detail.connected;
           update();
@@ -989,20 +1076,7 @@
           state.historyRecords = state.historyRecords.filter((record) => record.timestamp >= historyCutoff);
           state.historyRenderKey = null;
         }
-        [
-          hasTemperature ? classifyTemperature(state.reading.temperatureC) : null,
-          hasTurbidity ? classifyTurbidity(state.reading.turbidityNTU) : null
-        ].forEach((status, index) => {
-          if (!status) return;
-          if (status.level === 'warning' || status.level === 'critical') {
-            const message = `${index === 0 ? 'Temperature' : 'Turbidity'}: ${status.label}.`;
-            if (state.alerts[state.alerts.length - 1] !== message) {
-              state.alerts.push(message);
-              state.alerts = state.alerts.slice(-10);
-              state.unreadAlerts += 1;
-            }
-          }
-        });
+        recordAlerts(state.reading.temperatureC, state.reading.turbidityNTU, timestamp, true);
         update();
       };
       window.aquaSenseUpdate = acceptReading;
@@ -1097,19 +1171,50 @@
         modal.classList.add('open');
         byId('modal-close').focus();
       };
-      document.querySelectorAll('.fish-card').forEach((card) => card.addEventListener('click', () => {
-        const name = card.dataset.fish;
-        const online = state.reading && Date.now() - state.reading.receivedAt <= staleAfterMs && state.reading.connected !== false;
-        const species = speciesRequirements().find((fish) => fish.name === name);
-        if (species) openSpeciesDetails(species);
-      }));
-      const showAlerts = () => {
-        state.unreadAlerts = 0;
-        update();
-        if (location.hash === '#alerts') syncRoute();
-        else location.hash = '#alerts';
+      // Alerts dropdown under the bell icon in the top bar.
+      function renderAlertList() {
+        const list = byId('alert-list');
+        list.replaceChildren();
+        byId('alerts-clear').hidden = state.alerts.length === 0;
+        if (state.alerts.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'alerts-empty';
+          empty.textContent = 'No sensor alerts yet. Alerts appear when a fresh reading falls outside a configured range.';
+          list.append(empty);
+          return;
+        }
+        state.alerts.slice().reverse().forEach((alert) => {
+          const row = document.createElement('article');
+          row.className = `alert-row ${alert.level}`;
+          const icon = document.createElement('span');
+          icon.className = 'alert-icon';
+          icon.textContent = '!';
+          const copy = document.createElement('span');
+          copy.className = 'alert-copy';
+          copy.textContent = alert.message;
+          const time = document.createElement('span');
+          time.className = 'alert-time';
+          time.textContent = timeAgo(alert.time);
+          row.append(icon, copy, time);
+          list.append(row);
+        });
+      }
+      const setAlertsOpen = (open) => {
+        byId('alerts-dropdown').hidden = !open;
+        byId('notification-button').setAttribute('aria-expanded', String(open));
+        if (open) {
+          state.unreadAlerts = 0;
+          renderAlertList();
+          update();
+        }
       };
-      byId('notification-button').addEventListener('click', showAlerts);
+      byId('notification-button').addEventListener('click', (event) => {
+        event.stopPropagation();
+        setAlertsOpen(byId('alerts-dropdown').hidden);
+      });
+      byId('alerts-clear').addEventListener('click', () => { state.alerts = []; state.unreadAlerts = 0; renderAlertList(); update(); });
+      document.addEventListener('click', (event) => { if (!byId('alerts-menu').contains(event.target)) setAlertsOpen(false); });
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !byId('alerts-dropdown').hidden) { setAlertsOpen(false); byId('notification-button').focus(); } });
       const fishAddBackdrop = byId('fish-add-backdrop');
       const fishAddForm = byId('fish-add-form');
       const showFishForm = (fish = null) => {
@@ -1173,7 +1278,6 @@
           byId('fish-add-error').textContent = error.message;
         }
       });
-      document.querySelector('[href="#alerts"]').addEventListener('click', (event) => { event.preventDefault(); showAlerts(); });
       byId('profile-button').addEventListener('click', () => { location.hash = '#profile'; });
       document.querySelectorAll('[data-page]').forEach((link) => link.addEventListener('click', (event) => {
         event.preventDefault();
@@ -1186,7 +1290,6 @@
           if (location.hash === '#history') syncRoute();
           else location.hash = '#history';
         }
-        else if (page === 'Alerts') return;
         else if (page === 'Admin') location.hash = '#admin-settings';
         else if (page === 'Profile') location.hash = '#profile';
         else if (page === 'Logout') window.aquaSenseAccount.confirmLogout();
@@ -1200,9 +1303,8 @@
         const recommendations = route === '#fish-recommendations';
         const fishInventory = route === '#fish-inventory';
         const history = route === '#history';
-        const alerts = route === '#alerts';
         const admin = route === '#admin-settings';
-        byId('dashboard').hidden = monitoring || recommendations || fishInventory || history || alerts || profile || admin || login;
+        byId('dashboard').hidden = monitoring || recommendations || fishInventory || history || profile || admin || login;
         byId('profile-page').hidden = !profile;
         byId('login-page').hidden = !login;
         byId('profile-button').hidden = login;
@@ -1210,43 +1312,15 @@
         byId('fish-recommendations-page').hidden = !recommendations;
         byId('fish-inventory-page').hidden = !fishInventory;
         byId('history-page').hidden = !history;
-        byId('alerts-page').hidden = !alerts;
         byId('admin-settings-page').hidden = !admin;
-        byId('topbar-title').textContent = profile ? 'Profile' : login ? 'Login' : monitoring ? 'Monitoring' : recommendations ? 'Fish Recommendation' : fishInventory ? 'Fish Inventory' : history ? 'History' : alerts ? 'Alerts' : admin ? 'Admin Settings' : 'Dashboard';
+        byId('topbar-title').textContent = profile ? 'Profile' : login ? 'Login' : monitoring ? 'Monitoring' : recommendations ? 'Fish Recommendation' : fishInventory ? 'Fish Inventory' : history ? 'History' : admin ? 'Admin Settings' : 'Dashboard';
         document.querySelectorAll('.nav-link').forEach((link) => link.classList.remove('active'));
-        const activeHref = profile ? '#profile' : login ? '#login' : monitoring ? '#monitoring' : recommendations ? '#fish-recommendations' : fishInventory ? '#fish-inventory' : history ? '#history' : alerts ? '#alerts' : admin ? '#admin-settings' : '#dashboard';
+        const activeHref = profile ? '#profile' : login ? '#login' : monitoring ? '#monitoring' : recommendations ? '#fish-recommendations' : fishInventory ? '#fish-inventory' : history ? '#history' : admin ? '#admin-settings' : '#dashboard';
         document.querySelector(`.nav-link[href="${activeHref}"]`)?.classList.add('active');
         if (admin) renderSettingsForm();
         if (fishInventory) loadFishInventory();
         if (history) renderHistory();
-        if (alerts) {
-          state.unreadAlerts = 0;
-          update();
-          const list = byId('alert-list');
-          list.replaceChildren();
-          if (state.alerts.length === 0) {
-            const empty = document.createElement('div');
-            empty.className = 'empty-state';
-            empty.textContent = 'No sensor alerts yet. Alerts will appear when a fresh reading falls outside a configured range.';
-            list.append(empty);
-          } else {
-            state.alerts.slice().reverse().forEach((message) => {
-              const row = document.createElement('article');
-              row.className = 'alert-row';
-              const icon = document.createElement('span');
-              icon.className = 'alert-icon';
-              icon.textContent = '!';
-              const copy = document.createElement('span');
-              copy.className = 'alert-copy';
-              copy.textContent = message;
-              const time = document.createElement('span');
-              time.className = 'alert-time';
-              time.textContent = state.reading ? `Last reading ${timeAgo(state.reading.receivedAt)}` : '';
-              row.append(icon, copy, time);
-              list.append(row);
-            });
-          }
-        }
+        if (profile) loadProfileFish();
       }
       window.addEventListener('hashchange', syncRoute);
       syncRoute();
