@@ -151,7 +151,9 @@ const send = (res, status, body, type = 'application/json; charset=utf-8') => {
     'Content-Type': type,
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type'
+    'Access-Control-Allow-Headers': 'Content-Type',
+    // Always revalidate so browsers pick up dashboard updates without a hard refresh.
+    'Cache-Control': 'no-cache'
   });
   res.end(body);
 };
