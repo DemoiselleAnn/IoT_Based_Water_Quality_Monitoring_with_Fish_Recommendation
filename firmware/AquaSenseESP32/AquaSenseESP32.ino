@@ -32,10 +32,18 @@ const char* DEVICE_ID = "aquasense-esp32";
 OneWire oneWire(DS18B20_PIN);
 DallasTemperature sensors(&oneWire);
 
-const float TEMP_COLD = 20.0;
-const float TEMP_IDEAL = 25.0;
-const float TEMP_NORMAL_MAX = 30.0;
-const float TEMP_HOT = 35.0;
+// Water limits. These are only the starting values: the ESP32 downloads the
+// current limits from the dashboard's Admin Settings (see fetchDeviceConfig),
+// so the LEDs and buzzer always match the dashboard colors.
+float tempCold = 20.0;            // below this = COLD (blue)
+float tempNormalMax = 30.0;       // up to this = NORMAL (green)
+float tempHot = 35.0;             // from this = HOT (red); between = MODERATE (yellow)
+float turbidityClearMax = 25.0;   // up to this NTU = Clear (green)
+float turbidityModerateMax = 65.0; // up to this NTU = Moderate (yellow); above = High (red)
+
+const unsigned long CONFIG_REFRESH_INTERVAL = 30000;
+unsigned long lastConfigFetch = 0;
+bool configFetchedOnce = false;
 
 const unsigned long COLD_BEEP = 3000;
 const unsigned long HOT_BEEP = 1000;
@@ -134,11 +142,11 @@ void buzzerTask(void* parameter) {
 String updateTemperature(float temp) {
   String label;
 
-  if (temp < TEMP_COLD) {
+  if (temp < tempCold) {
     label = "COLD";
-  } else if (temp <= TEMP_NORMAL_MAX) {
+  } else if (temp <= tempNormalMax) {
     label = "NORMAL";
-  } else if (temp < TEMP_HOT) {
+  } else if (temp < tempHot) {
     label = "MODERATE";
   } else {
     label = "HOT";
@@ -240,8 +248,8 @@ float voltageToNtu(float voltage) {
 }
 
 String classifyTurbidity(float ntu) {
-  if (ntu <= 25.0) return "Clear";
-  if (ntu <= 65.0) return "Moderate";
+  if (ntu <= turbidityClearMax) return "Clear";
+  if (ntu <= turbidityModerateMax) return "Moderate";
   return "High";
 }
 
@@ -249,6 +257,82 @@ bool turbiditySensorConnected(int rawValue) {
   // An unplugged analog input in this setup is pulled to the ADC rail.
   // Treat the rail value as missing instead of reporting false clear water.
   return rawValue < TURBIDITY_DISCONNECTED_RAW;
+}
+
+// Downloads the water limits saved in the dashboard's Admin Settings.
+// The server answers GET /api/device-config with plain "key=value" lines.
+// If the server can't be reached, the current limits are kept.
+void fetchDeviceConfig() {
+  lastConfigFetch = millis();
+  if (WiFi.status() != WL_CONNECTED) return;
+
+  String configUrl = String(API_URL);
+  configUrl.replace("/api/readings", "/api/device-config");
+
+  HTTPClient http;
+  http.setConnectTimeout(3000);
+  http.setTimeout(3000);
+  http.begin(configUrl);
+  int code = http.GET();
+  if (code != 200) {
+    Serial.print("Limits download failed (");
+    Serial.print(code);
+    Serial.println("). Keeping current limits.");
+    http.end();
+    return;
+  }
+  String body = http.getString();
+  http.end();
+
+  float nextCold = tempCold, nextNormalMax = tempNormalMax, nextHot = tempHot;
+  float nextClearMax = turbidityClearMax, nextModerateMax = turbidityModerateMax;
+  int start = 0;
+  while (start < (int)body.length()) {
+    int end = body.indexOf('\n', start);
+    if (end < 0) end = body.length();
+    String line = body.substring(start, end);
+    line.trim();
+    int eq = line.indexOf('=');
+    if (eq > 0) {
+      String key = line.substring(0, eq);
+      float value = line.substring(eq + 1).toFloat();
+      if (key == "tempMin") nextCold = value;
+      else if (key == "tempMax") nextNormalMax = value;
+      else if (key == "tempHot") nextHot = value;
+      else if (key == "clearMax") nextClearMax = value;
+      else if (key == "moderateMax") nextModerateMax = value;
+    }
+    start = end + 1;
+  }
+
+  // Ignore anything that isn't in a sensible order.
+  if (!(nextCold <= nextNormalMax && nextNormalMax <= nextHot && nextClearMax >= 0 && nextClearMax < nextModerateMax)) {
+    Serial.println("Downloaded limits are invalid. Keeping current limits.");
+    return;
+  }
+
+  bool changed = !configFetchedOnce || nextCold != tempCold || nextNormalMax != tempNormalMax || nextHot != tempHot
+    || nextClearMax != turbidityClearMax || nextModerateMax != turbidityModerateMax;
+  tempCold = nextCold;
+  tempNormalMax = nextNormalMax;
+  tempHot = nextHot;
+  turbidityClearMax = nextClearMax;
+  turbidityModerateMax = nextModerateMax;
+  configFetchedOnce = true;
+
+  if (changed) {
+    Serial.print("Limits from dashboard: COLD < ");
+    Serial.print(tempCold, 1);
+    Serial.print(" C, NORMAL <= ");
+    Serial.print(tempNormalMax, 1);
+    Serial.print(" C, HOT >= ");
+    Serial.print(tempHot, 1);
+    Serial.print(" C | Clear <= ");
+    Serial.print(turbidityClearMax, 1);
+    Serial.print(" NTU, Moderate <= ");
+    Serial.print(turbidityModerateMax, 1);
+    Serial.println(" NTU");
+  }
 }
 
 void postReading(bool includeTemperature, float temperatureC, int turbidityRaw, float turbidityVoltage, float turbidityNTU, const String& temperatureStatus, const String& turbidityCondition) {
@@ -313,9 +397,15 @@ void setup() {
   Serial.println("========================");
 
   connectWiFi();
+  fetchDeviceConfig();
 }
 
 void loop() {
+  // Refresh the limits from Admin Settings every 30 seconds.
+  if (millis() - lastConfigFetch >= CONFIG_REFRESH_INTERVAL) {
+    fetchDeviceConfig();
+  }
+
   unsigned long now = millis();
 
   if (firstReading || now - lastSensorRead >= SENSOR_INTERVAL) {

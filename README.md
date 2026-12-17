@@ -91,8 +91,14 @@ normal and critical temperature limits plus the clear and moderate turbidity
 limits. Save the form to apply the values immediately to the dashboard,
 alerts, and fish recommendations. The server stores these local settings in
 `aquasense-settings.json`; the file is created automatically and is excluded
-from Git. The ESP32 continues to send raw sensor readings, so no firmware
-change or re-upload is needed when thresholds change.
+from Git.
+
+The ESP32 downloads the same limits from `GET /api/device-config` at startup
+and every 30 seconds, so its temperature LEDs (cold/normal/moderate/hot),
+turbidity LEDs, and buzzer follow Admin Settings too. The values in the
+sketch are only fallbacks used until the first download succeeds. After the
+sketch is uploaded once, changing limits needs no re-upload; Serial Monitor
+prints `Limits from dashboard: ...` whenever new limits are applied.
 
 Find your computer LAN IP address:
 

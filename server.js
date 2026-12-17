@@ -299,6 +299,20 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // Plain-text limits for the ESP32 so its LEDs and buzzer follow Admin Settings.
+    if (req.method === 'GET' && url.pathname === '/api/device-config') {
+      const temperature = settings.temperatureRangeC;
+      const turbidity = settings.turbidityRangeNTU;
+      send(res, 200, [
+        `tempMin=${temperature.min}`,
+        `tempMax=${temperature.max}`,
+        `tempHot=${temperature.criticalMax}`,
+        `clearMax=${turbidity.clearMax}`,
+        `moderateMax=${turbidity.moderateMax}`
+      ].join('\n') + '\n', 'text/plain; charset=utf-8');
+      return;
+    }
+
     if (req.method === 'GET' && url.pathname === '/api/reading') {
       send(res, 200, JSON.stringify(latestReading() || {}));
       return;
