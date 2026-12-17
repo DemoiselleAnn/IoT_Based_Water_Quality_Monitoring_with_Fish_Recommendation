@@ -1119,8 +1119,18 @@
         byId('settings-message').textContent = '';
         const next = readSettingsForm();
         const temperature = next.temperatureRangeC, turbidity = next.turbidityRangeNTU;
-        if ([...settingsFieldIds].some((id) => !Number.isFinite(Number(byId(id).value))) || !(temperature.criticalMin <= temperature.min && temperature.min <= temperature.ideal && temperature.ideal <= temperature.max && temperature.max < temperature.criticalMax) || !(turbidity.clearMax >= 0 && turbidity.clearMax < turbidity.moderateMax)) {
-          byId('settings-error').textContent = 'Check the limits: temperature must be ordered from critical minimum through critical maximum, and clear turbidity must be below moderate.';
+        const problems = [];
+        if ([...settingsFieldIds].some((id) => byId(id).value.trim() === '' || !Number.isFinite(Number(byId(id).value)))) problems.push('Fill in every field with a number.');
+        else {
+          if (temperature.criticalMin > temperature.min) problems.push(`Critical minimum (${temperature.criticalMin}°C) must not be above normal minimum (${temperature.min}°C).`);
+          if (temperature.min > temperature.max) problems.push(`Normal minimum (${temperature.min}°C) must not be above normal maximum (${temperature.max}°C).`);
+          if (temperature.ideal < temperature.min || temperature.ideal > temperature.max) problems.push(`Ideal (${temperature.ideal}°C) must be between normal minimum (${temperature.min}°C) and normal maximum (${temperature.max}°C).`);
+          if (temperature.max > temperature.criticalMax) problems.push(`Normal maximum (${temperature.max}°C) must not be above critical maximum (${temperature.criticalMax}°C).`);
+          if (turbidity.clearMax < 0) problems.push('Clear turbidity must be zero or higher.');
+          if (turbidity.clearMax >= turbidity.moderateMax) problems.push(`Clear (${turbidity.clearMax} NTU) must be below moderate (${turbidity.moderateMax} NTU).`);
+        }
+        if (problems.length) {
+          byId('settings-error').textContent = problems.join(' ');
           return;
         }
         try {

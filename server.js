@@ -125,7 +125,7 @@ const validateSettings = (payload) => {
   const values = [temperature.min, temperature.max, temperature.ideal, temperature.criticalMin, temperature.criticalMax, turbidity.clearMax, turbidity.moderateMax].map(Number);
   if (values.some((value) => !Number.isFinite(value))) throw Object.assign(new Error('All settings must be valid numbers.'), { status: 400 });
   const [min, max, ideal, criticalMin, criticalMax, clearMax, moderateMax] = values;
-  if (!(criticalMin <= min && min <= ideal && ideal <= max && max < criticalMax)) throw Object.assign(new Error('Temperature limits must follow critical minimum ≤ normal minimum ≤ ideal ≤ normal maximum < critical maximum.'), { status: 400 });
+  if (!(criticalMin <= min && min <= ideal && ideal <= max && max <= criticalMax)) throw Object.assign(new Error('Temperature limits must follow critical minimum ≤ normal minimum ≤ ideal ≤ normal maximum ≤ critical maximum.'), { status: 400 });
   if (!(clearMax >= 0 && clearMax < moderateMax)) throw Object.assign(new Error('Turbidity limits must be zero or higher, with clear below moderate.'), { status: 400 });
   return { temperatureRangeC: { min, max, ideal, criticalMin, criticalMax }, turbidityRangeNTU: { clearMax, moderateMax } };
 };
