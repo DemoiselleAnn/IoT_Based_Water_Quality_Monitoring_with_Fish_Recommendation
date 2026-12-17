@@ -1051,7 +1051,19 @@
         }
         const levels = [temperature.level, turbidity.level];
         const overall = levels.includes('critical') ? 'critical' : levels.includes('warning') || levels.includes('unknown') || levels.includes('no-data') ? 'warning' : 'normal';
-        const issue = temperature.level === 'no-data' ? 'Temperature sensor is not providing valid readings.' : temperature.level !== 'normal' ? `Temperature is ${temperature.level === 'unknown' ? 'missing a configured acceptable range' : `${temperature.label.toLowerCase()} of the configured acceptable range`}.` : turbidity.level === 'no-data' ? 'Turbidity sensor is not providing valid readings.' : turbidity.level !== 'normal' ? (turbidity.level === 'unknown' ? 'Turbidity is missing a configured acceptable range.' : `Water has ${turbidity.condition.toLowerCase()}.`) : 'Temperature and turbidity are currently within the configured acceptable ranges.';
+        // Plain-language summary of everything that is not normal, e.g. "Water is cold (below 31°C). Water has moderate turbidity."
+        const tempRange = config.temperatureRangeC || {};
+        const temperatureIssue = {
+          'no-data': 'Temperature sensor is not providing valid readings.',
+          unknown: 'Temperature range is not configured.',
+          cold: `Water is cold (below ${tempRange.min}°C).`,
+          moderate: `Water temperature is moderate (above ${tempRange.max}°C).`,
+          hot: `Water is hot (${tempRange.criticalMax}°C or above).`
+        }[temperatureDisplay.band];
+        const turbidityIssue = turbidity.level === 'no-data' ? 'Turbidity sensor is not providing valid readings.'
+          : turbidity.level === 'unknown' ? 'Turbidity range is not configured.'
+            : turbidity.level !== 'normal' ? `Water has ${turbidity.condition.toLowerCase()}.` : '';
+        const issue = [temperatureIssue, turbidityIssue].filter(Boolean).join(' ') || 'Temperature and turbidity are currently within the configured acceptable ranges.';
         byId('overview-copy').textContent = 'Your monitored water parameters are currently within the configured acceptable ranges.';
         if (overall !== 'normal') byId('overview-copy').textContent = issue;
         renderDashboardFish(hasTemperature && hasTurbidity ? reading : null);
