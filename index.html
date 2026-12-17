@@ -351,9 +351,22 @@
         element.className = `state-badge${level ? ` ${level}` : ''}`;
         const card = element.closest('.sensor-card');
         if (card) {
-          card.classList.remove('status-normal', 'status-warning', 'status-critical');
-          if (['normal', 'warning', 'critical'].includes(level)) card.classList.add(`status-${level}`);
+          const cardLevels = ['normal', 'warning', 'critical', 'cold', 'moderate', 'hot'];
+          card.classList.remove(...cardLevels.map((name) => `status-${name}`));
+          if (cardLevels.includes(level)) card.classList.add(`status-${level}`);
         }
+      };
+      // Display colors for temperature, matching the ESP32 LEDs:
+      // cold = blue, normal = green, moderate = yellow, hot = red.
+      const temperatureBand = (value) => {
+        const range = config.temperatureRangeC;
+        if (!Number.isFinite(value)) return { band: 'no-data', label: 'No Data', description: 'No Data' };
+        if (!range || !Number.isFinite(range.min) || !Number.isFinite(range.max)) return { band: 'unknown', label: 'Range not set', description: 'Acceptable range not configured' };
+        const hotAt = Number.isFinite(range.criticalMax) ? range.criticalMax : Infinity;
+        if (value < range.min) return { band: 'cold', label: 'Cold', description: 'Cold water' };
+        if (value <= range.max) return { band: 'normal', label: 'Normal', description: 'Within configured range' };
+        if (value < hotAt) return { band: 'moderate', label: 'Moderate', description: 'Moderate temperature' };
+        return { band: 'hot', label: 'Hot', description: 'Hot water' };
       };
       const classifyTemperature = (value) => {
         const range = config.temperatureRangeC;
@@ -469,9 +482,10 @@
           : 'Configured classification not set';
         byId('monitoring-temperature-reading').textContent = hasTemperature ? reading.temperatureC.toFixed(1) : '—';
         byId('monitoring-turbidity-reading').textContent = hasTurbidity ? reading.turbidityNTU.toFixed(1) : '—';
-        badge(byId('monitoring-temperature-badge'), !hasTemperature ? 'No Data' : online ? statusLabels[temperature.level] : 'Stale data', online ? temperature.level : '');
+        const monitoringBand = temperatureBand(hasTemperature ? reading.temperatureC : NaN);
+        badge(byId('monitoring-temperature-badge'), !hasTemperature ? 'No Data' : online ? monitoringBand.label : 'Stale data', online ? monitoringBand.band : '');
         badge(byId('monitoring-turbidity-badge'), !hasTurbidity ? 'No Data' : online ? turbidity.label : 'Stale data', online ? turbidity.level : '');
-        byId('monitoring-temperature-interpretation').textContent = !hasTemperature ? 'No Data' : !online ? 'Last reading is not live' : temperature.level === 'normal' ? 'Within configured range' : temperature.level === 'unknown' ? 'Configured range not set' : `Temperature is ${temperature.label.toLowerCase()} of configured range`;
+        byId('monitoring-temperature-interpretation').textContent = !hasTemperature ? 'No Data' : !online ? 'Last reading is not live' : monitoringBand.description;
         byId('monitoring-turbidity-interpretation').textContent = !hasTurbidity ? 'No Data' : !online ? 'Last reading is not live' : turbidity.led ? `${turbidity.condition} · ${turbidity.led} LED` : turbidity.condition;
         byId('monitoring-temperature-updated').textContent = hasTemperature ? `Updated ${timeAgo(reading.receivedAt)}` : 'No data received';
         byId('monitoring-turbidity-updated').textContent = hasTurbidity ? `Updated ${timeAgo(reading.receivedAt)}` : 'No data received';
@@ -805,13 +819,12 @@
         tbody.replaceChildren();
         pageRecords.forEach((record) => {
           const row = document.createElement('tr');
-          const temperatureStatus = classifyTemperature(record.temperature);
+          const temperatureStatus = temperatureBand(record.temperature);
           const turbidityStatus = classifyTurbidity(record.turbidity);
-          const temperatureLabel = temperatureStatus.level === 'critical' ? `Critical ${temperatureStatus.label}` : temperatureStatus.label;
           const cells = [
             historyDateTime(record.timestamp, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }),
             `${record.temperature.toFixed(1)}°C`,
-            { label: temperatureLabel, level: temperatureStatus.level },
+            { label: temperatureStatus.label, level: temperatureStatus.band },
             `${record.turbidity.toFixed(1)} NTU`,
             { label: turbidityStatus.label, level: turbidityStatus.level }
           ];
@@ -1021,9 +1034,10 @@
         const temperature = hasTemperature ? classifyTemperature(reading.temperatureC) : { level: 'no-data', label: 'No Data' };
         const turbidity = hasTurbidity ? classifyTurbidity(reading.turbidityNTU) : { level: 'no-data', label: 'No Data', condition: 'No Data' };
         const labels = { normal: 'Normal', warning: 'Warning', critical: 'Critical', unknown: 'Range not set', 'no-data': 'No Data' };
-        badge(byId('temperature-badge'), labels[temperature.level], temperature.level);
+        const temperatureDisplay = temperatureBand(hasTemperature ? reading.temperatureC : NaN);
+        badge(byId('temperature-badge'), temperatureDisplay.label, temperatureDisplay.band);
         badge(byId('turbidity-badge'), turbidity.label, turbidity.level);
-        byId('temperature-interpretation').textContent = temperature.level === 'no-data' ? 'No Data' : temperature.level === 'normal' ? 'Within configured range' : temperature.level === 'unknown' ? 'Acceptable range not configured' : `Temperature is ${temperature.label.toLowerCase()} of configured range`;
+        byId('temperature-interpretation').textContent = temperatureDisplay.description;
         byId('turbidity-interpretation').textContent = turbidity.led ? `${turbidity.condition} · ${turbidity.led} LED` : turbidity.condition;
         if (!online) {
           badge(byId('temperature-badge'), hasTemperature ? 'Stale data' : 'No Data');

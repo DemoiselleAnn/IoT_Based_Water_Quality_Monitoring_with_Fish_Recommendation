@@ -163,6 +163,9 @@
     .state-badge.normal { background: #eaf7f1; color: #138966; }
     .state-badge.warning { background: #fff5e4; color: #bd7c12; }
     .state-badge.critical { background: #fff0ef; color: #d54e54; }
+    .state-badge.cold { background: #e8f1fc; color: #2569c0; }
+    .state-badge.moderate { background: #fff5e4; color: #bd7c12; }
+    .state-badge.hot { background: #fff0ef; color: #d54e54; }
     .sensor-footer { position: absolute; right: 27px; bottom: 21px; left: 27px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; border-top: 1px solid #edf1f3; padding-top: 18px; }
     .interpretation { font-size: 12px; font-weight: 700; }
     .updated { display: flex; align-items: center; gap: 6px; margin-top: 7px; color: #8ca0b0; font-size: 10px; }
@@ -175,10 +178,12 @@
     .turbidity-trend polyline { stroke: var(--aqua); }
 
     /* Sensor cards take the color of their own status (same palette as the old water condition banner). */
-    .sensor-card.status-normal, .sensor-card.status-warning, .sensor-card.status-critical { border-color: transparent; color: white; }
-    .sensor-card.status-normal { background: linear-gradient(105deg, #087984, #078995 58%, #0b7d89); box-shadow: 0 16px 33px rgba(8, 117, 129, .17); }
-    .sensor-card.status-warning { background: linear-gradient(105deg, #a97722, #bf8a2d 58%, #a97722); box-shadow: 0 16px 33px rgba(169, 119, 34, .18); }
-    .sensor-card.status-critical { background: linear-gradient(105deg, #a7444c, #c15157 58%, #a7444c); box-shadow: 0 16px 33px rgba(167, 68, 76, .2); }
+    .sensor-card[class*="status-"] { border-color: transparent; color: white; }
+    /* Green = normal, yellow = moderate/warning, red = hot/critical, blue = cold. */
+    .sensor-card.status-normal { background: linear-gradient(105deg, #13875f, #1ca77a 58%, #13875f); box-shadow: 0 16px 33px rgba(19, 135, 95, .18); }
+    .sensor-card.status-warning, .sensor-card.status-moderate { background: linear-gradient(105deg, #b8860b, #d4a017 58%, #b8860b); box-shadow: 0 16px 33px rgba(184, 134, 11, .2); }
+    .sensor-card.status-critical, .sensor-card.status-hot { background: linear-gradient(105deg, #a7444c, #c15157 58%, #a7444c); box-shadow: 0 16px 33px rgba(167, 68, 76, .2); }
+    .sensor-card.status-cold { background: linear-gradient(105deg, #1f5fae, #2f7bd6 58%, #1f5fae); box-shadow: 0 16px 33px rgba(31, 95, 174, .2); }
     .sensor-card[class*="status-"]::after { background: white; opacity: .1; }
     .sensor-card[class*="status-"] .sensor-icon { background: rgba(255,255,255,.18); color: white; }
     .sensor-card[class*="status-"] .sensor-label,
@@ -614,7 +619,10 @@
     .history-status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
     .history-status.warning { background: #fff5e4; color: #bd7c12; }
     .history-status.critical { background: #fff0ef; color: #d54e54; }
-    .history-status.unknown { background: #eef2f5; color: #6f8496; }
+    .history-status.unknown, .history-status.no-data { background: #eef2f5; color: #6f8496; }
+    .history-status.cold { background: #e8f1fc; color: #2569c0; }
+    .history-status.moderate { background: #fff5e4; color: #bd7c12; }
+    .history-status.hot { background: #fff0ef; color: #d54e54; }
     .history-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 5px; margin-top: 13px; }
     .history-page-button { display: grid; min-width: 31px; height: 31px; place-items: center; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #657d90; font-size: 10px; cursor: pointer; }
     .history-page-button:hover:not(:disabled) { border-color: #dfeaf0; background: white; }
